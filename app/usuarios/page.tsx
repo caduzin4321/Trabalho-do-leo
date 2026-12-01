@@ -4,13 +4,14 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { usuariosStore, sessaoStore, type Usuario } from "@/lib/users";
-import { Card, Button } from "@/components/ui";
+import { Card, Button, Badge } from "@/components/ui";
 
 export default function UsuariosPage() {
   const router = useRouter();
   const [sessao, setSessao] = useState<{
     id: string;
     nomeUsuario: string;
+    isAdmin: boolean;
   } | null>(null);
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
 
@@ -48,9 +49,16 @@ export default function UsuariosPage() {
           <h1 className="text-2xl font-bold text-white">
             Usuários Cadastrados
           </h1>
-          <Link href="/dashboard">
-            <Button variant="secondary">Voltar ao Dashboard</Button>
-          </Link>
+          <div className="flex gap-2">
+            {sessao.isAdmin && (
+              <Link href="/permissoes">
+                <Button>Gerenciar permissões</Button>
+              </Link>
+            )}
+            <Link href="/dashboard">
+              <Button variant="secondary">Voltar ao Dashboard</Button>
+            </Link>
+          </div>
         </div>
 
         <Card>
@@ -59,6 +67,7 @@ export default function UsuariosPage() {
               <thead>
                 <tr className="border-b border-white/10 text-slate-400">
                   <th className="py-2 pr-3">Usuário</th>
+                  <th className="py-2 pr-3">Perfil</th>
                   <th className="py-2 pr-3">Criado em</th>
                   <th className="py-2 pr-3"></th>
                 </tr>
@@ -74,22 +83,29 @@ export default function UsuariosPage() {
                         </span>
                       )}
                     </td>
+                    <td className="py-2 pr-3">
+                      <Badge color={u.isAdmin ? "green" : "slate"}>
+                        {u.isAdmin ? "Administrador" : "Usuário comum"}
+                      </Badge>
+                    </td>
                     <td className="py-2 pr-3 text-white">
                       {new Date(u.criadoEm).toLocaleString("pt-BR")}
                     </td>
                     <td className="py-2 pr-3 ">
-                      <button
-                        onClick={() => remover(u.id, u.nomeUsuario)}
-                        className="text-xs text-red-400 hover:underline"
-                      >
-                        remover
-                      </button>
+                      {sessao.isAdmin && (
+                        <button
+                          onClick={() => remover(u.id, u.nomeUsuario)}
+                          className="text-xs text-red-400 hover:underline"
+                        >
+                          remover
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}
                 {usuarios.length === 0 && (
                   <tr>
-                    <td colSpan={3} className="py-6 text-center text-slate-400">
+                    <td colSpan={4} className="py-6 text-center text-slate-400">
                       Nenhum usuário cadastrado ainda.
                     </td>
                   </tr>

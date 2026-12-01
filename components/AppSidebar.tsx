@@ -72,11 +72,12 @@ export default function AppSidebar({
   }
 
   const menuAdmin = [
-    { nome: "Usuários", href: "/usuarios", icone: "♙" },
+    { nome: "Permissões", href: "/permissoes", icone: "★" },
     { nome: "Criar conta", href: "/register", icone: "+" },
   ];
 
   const menuUsuario = [
+    { nome: "Usuários", href: "/usuarios", icone: "♙" },
     { nome: "Configurações", href: "/configuracoes", icone: "⚙" },
   ];
 

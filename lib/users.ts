@@ -84,6 +84,18 @@ export const usuariosStore = {
     const items = readAll().filter((u) => u.id !== id);
     writeAll(items);
   },
+  // Promove (ou rebaixa) um usuário. Sempre deve restar ao menos um administrador.
+  definirAdmin(id: string, admin: boolean): { ok: boolean; erro?: string } {
+    const items = readAll();
+    const alvo = items.find((u) => u.id === id);
+    if (!alvo) return { ok: false, erro: "Usuário não encontrado." };
+    if (!admin && items.filter((u) => u.isAdmin).length <= 1 && alvo.isAdmin) {
+      return { ok: false, erro: "O sistema precisa ter pelo menos um administrador." };
+    }
+    alvo.isAdmin = admin;
+    writeAll(items);
+    return { ok: true };
+  },
 };
 
 export const sessaoStore = {
@@ -101,7 +113,15 @@ export const sessaoStore = {
     const raw = window.localStorage.getItem(SESSION_KEY);
     if (!raw) return null;
     try {
-      return JSON.parse(raw) as Sessao;
+      const sessao = JSON.parse(raw) as Sessao;
+      // Mantém o perfil (admin ou comum) sempre igual ao da lista de usuários,
+      // para que uma promoção feita por outro administrador passe a valer.
+      const atual = readAll().find((u) => u.id === sessao.id);
+      if (atual && atual.isAdmin !== sessao.isAdmin) {
+        sessao.isAdmin = atual.isAdmin;
+        window.localStorage.setItem(SESSION_KEY, JSON.stringify(sessao));
+      }
+      return sessao;
     } catch {
       return null;
     }
