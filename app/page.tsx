@@ -5,7 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { usuariosStore, sessaoStore } from "@/lib/users";
-import { statusRemoto, loginRemoto, aplicarDados } from "@/lib/sync";
+import { statusRemoto, loginRemoto, aplicarDados, cadastrarRemoto } from "@/lib/sync";
 import type { Usuario } from "@/lib/users";
 import ApresentacaoCarousel from "@/components/ApresentacaoCarousel";
 
@@ -23,7 +23,6 @@ export default function Home() {
 
   const [pronto, setPronto] = useState(false);
   const [existemUsuarios, setExistemUsuarios] = useState(false);
-  const [adminLogado, setAdminLogado] = useState(false);
 
   const [modalAberto, setModalAberto] = useState(false);
   const [ativo, setAtivo] = useState(false); // false = Entrar | true = Criar conta
@@ -41,7 +40,6 @@ export default function Home() {
 
   useEffect(() => {
     setExistemUsuarios(usuariosStore.list().length > 0);
-    setAdminLogado(!!sessaoStore.get()?.isAdmin);
     setPronto(true);
     // Com o banco permanente ligado, "existem usuários" também vale para
     // quem abre o site num navegador novo (sem dados locais).
@@ -71,7 +69,7 @@ export default function Home() {
     };
   }, [modalAberto]);
 
-  const podeCadastrar = !existemUsuarios || adminLogado;
+  const podeCadastrar = true;
 
   function abrirLogin() {
     setAtivo(false);
@@ -122,7 +120,7 @@ export default function Home() {
   }
 
   // Cadastro original do projeto
-  function handleCadastro(event: FormEvent<HTMLFormElement>) {
+  async function handleCadastro(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!regUsuario || !regSenha) {
@@ -135,19 +133,18 @@ export default function Home() {
       return;
     }
 
-    if (usuariosStore.existe(regUsuario)) {
-      setErroReg("Esse nome de usuário já existe.");
-      return;
-    }
-
-    const novo = usuariosStore.criar(regUsuario, regSenha);
-
-    if (adminLogado) {
-      router.push("/usuarios");
+    const status = await statusRemoto();
+    let novo: Usuario;
+    if (status.ativo) {
+      const resultado = await cadastrarRemoto(regUsuario, regSenha);
+      if (!resultado.ok) { setErroReg(resultado.erro); return; }
+      novo = resultado.usuario as Usuario;
     } else {
-      sessaoStore.set(novo);
-      router.push("/dashboard");
+      if (usuariosStore.existe(regUsuario)) { setErroReg("Esse nome de usuário já existe."); return; }
+      novo = usuariosStore.criar(regUsuario, regSenha);
     }
+    sessaoStore.set(novo);
+    router.push("/dashboard");
   }
 
   if (!pronto) {
@@ -696,7 +693,7 @@ export default function Home() {
                     <>
                       <h1 className="text-3xl font-bold">Novo por aqui?</h1>
                       <p className="my-5 text-sm leading-5 tracking-wide">
-                        Peça ao administrador do sistema para criar a sua conta.
+                        Crie sua própria conta para acessar o sistema.
                       </p>
                     </>
                   )}

@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { usuariosStore, sessaoStore, emailValido } from "@/lib/users";
-import { statusRemoto } from "@/lib/sync";
+import { usuariosStore, sessaoStore, emailValido, type Usuario } from "@/lib/users";
+import { statusRemoto, cadastrarRemoto } from "@/lib/sync";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -13,37 +13,11 @@ export default function RegisterPage() {
   const [senha, setSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
   const [erro, setErro] = useState("");
-  const [podeAcessar, setPodeAcessar] = useState<boolean | null>(null);
-  const [logadoComoAdmin, setLogadoComoAdmin] = useState(false);
+  const [pronto, setPronto] = useState(false);
 
-  useEffect(() => {
-    const sessao = sessaoStore.get();
-    void statusRemoto().then((s) => {
-      const existemUsuarios =
-        usuariosStore.list().length > 0 || (s.ativo && s.temUsuarios);
-      verificarAcesso(existemUsuarios, sessao);
-    });
-  }, []);
+  useEffect(() => { setPronto(true); }, []);
 
-  function verificarAcesso(
-    existemUsuarios: boolean,
-    sessao: ReturnType<typeof sessaoStore.get>
-  ) {
-    if (!existemUsuarios) {
-      setPodeAcessar(true);
-      return;
-    }
-
-    if (sessao?.isAdmin) {
-      setPodeAcessar(true);
-      setLogadoComoAdmin(true);
-      return;
-    }
-
-    setPodeAcessar(false);
-  }
-
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!usuario || !senha) {
       setErro("Preencha usuário e senha.");
@@ -51,10 +25,6 @@ export default function RegisterPage() {
     }
     if (!emailValido(email)) {
       setErro("Digite um e-mail válido.");
-      return;
-    }
-    if (usuariosStore.emailExiste(email)) {
-      setErro("Esse e-mail já está cadastrado em outra conta.");
       return;
     }
     if (senha.length < 6) {
@@ -65,37 +35,22 @@ export default function RegisterPage() {
       setErro("As senhas não coincidem.");
       return;
     }
-    if (usuariosStore.existe(usuario)) {
-      setErro("Esse nome de usuário já existe.");
-      return;
-    }
-    const novo = usuariosStore.criar(usuario, senha, email);
-
-    if (logadoComoAdmin) {
-      router.push("/usuarios");
+    const status = await statusRemoto();
+    let novo: Usuario;
+    if (status.ativo) {
+      const resultado = await cadastrarRemoto(usuario, senha, email);
+      if (!resultado.ok) { setErro(resultado.erro); return; }
+      novo = resultado.usuario as Usuario;
     } else {
-      sessaoStore.set(novo);
-      router.push("/dashboard");
+      if (usuariosStore.existe(usuario)) { setErro("Esse nome de usuário já existe."); return; }
+      if (usuariosStore.emailExiste(email)) { setErro("Esse e-mail já está cadastrado em outra conta."); return; }
+      novo = usuariosStore.criar(usuario, senha, email);
     }
+    sessaoStore.set(novo);
+    router.push("/dashboard");
   }
 
-  if (podeAcessar === null) return null;
-
-  if (!podeAcessar) {
-    return (
-      <div className="min-h-screen bg-transparent flex items-center justify-center px-5">
-        <div className="w-full max-w-[450px] rounded-2xl border-2 border-gray-400 p-10 text-white text-center">
-          <h1 className="text-2xl font-bold mb-4">Acesso restrito</h1>
-          <p className="mb-6 text-sm text-slate-200">
-            Somente o administrador do sistema pode cadastrar novas contas.
-          </p>
-          <Link href="/dashboard" className="font-bold hover:underline">
-            Voltar ao Dashboard
-          </Link>
-        </div>
-      </div>
-    );
-  }
+  if (!pronto) return null;
 
   return (
     <div className="min-h-screen bg-transparent flex items-center justify-center px-5">
@@ -158,18 +113,8 @@ export default function RegisterPage() {
           </button>
 
           <p className="text-center text-sm">
-            {logadoComoAdmin ? (
-              <Link href="/dashboard" className="font-bold hover:underline">
-                Voltar ao Dashboard
-              </Link>
-            ) : (
-              <>
-                Já tem uma conta?{" "}
-                <Link href="/" className="font-bold hover:underline">
-                  Fazer login
-                </Link>
-              </>
-            )}
+            Já tem uma conta?{" "}
+            <Link href="/" className="font-bold hover:underline">Fazer login</Link>
           </p>
         </form>
       </div>

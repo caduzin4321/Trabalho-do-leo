@@ -161,6 +161,21 @@ export async function loginRemoto(usuario: string, senha: string): Promise<Login
   }
 }
 
+// Cria uma conta diretamente no banco, sem exigir sessão de administrador.
+export async function cadastrarRemoto(nomeUsuario: string, senha: string, email?: string) {
+  try {
+    const r = await fetch("/api/db/cadastro", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ nomeUsuario, senha, email }),
+    });
+    const corpo = await r.json();
+    if (!r.ok) return { ok: false as const, erro: corpo.error ?? "Não foi possível criar a conta." };
+    return { ok: true as const, usuario: corpo.usuario };
+  } catch {
+    return { ok: false as const, erro: "Não foi possível conectar ao servidor." };
+  }
+}
+
 // Traz os dados do banco para o navegador (ou envia os locais, se o banco
 // ainda não tiver aquela informação). Retorna true se a página precisa recarregar.
 export async function sincronizar(): Promise<{ recarregar: boolean; sessaoInvalida: boolean }> {
