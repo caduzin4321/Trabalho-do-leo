@@ -26,6 +26,7 @@ export interface UsuarioDb {
   senha: string;
   isAdmin: boolean;
   criadoEm?: string;
+  email?: string;
 }
 
 export function dbAtivo(): boolean {
@@ -96,4 +97,91 @@ export async function identificar(req: Request) {
   const id = req.headers.get("x-sessao-id");
   const usuario = id ? usuarios.find((u) => u.id === id) : undefined;
   return { usuarios, usuario, semUsuarios: usuarios.length === 0 };
+}
+
+// ---------------------------------------------------------------------------
+// Recuperação de senha por código de 6 dígitos enviado por e-mail
+// ---------------------------------------------------------------------------
+
+let tabelaRecuperacaoPronta: Promise<void> | null = null;
+
+export function garantirTabelaRecuperacao(): Promise<void> {
+  if (!tabelaRecuperacaoPronta) {
+    tabelaRecuperacaoPronta = (async () => {
+      const sql = cliente();
+      await sql`
+        CREATE TABLE IF NOT EXISTS recuperacao_senha (
+          email TEXT PRIMARY KEY,
+          codigo_hash TEXT,
+          salt TEXT,
+          expira_em TIMESTAMPTZ,
+          tentativas INT NOT NULL DEFAULT 0,
+          enviado_em TIMESTAMPTZ,
+          token_hash TEXT,
+          token_expira_em TIMESTAMPTZ
+        )
+      `;
+    })().catch((erro) => {
+      tabelaRecuperacaoPronta = null;
+      throw erro;
+    });
+  }
+  return tabelaRecuperacaoPronta;
+}
+
+export interface LinhaRecuperacao {
+  email: string;
+  codigo_hash: string | null;
+  salt: string | null;
+  expira_em: string | null;
+  tentativas: number;
+  enviado_em: string | null;
+  token_hash: string | null;
+  token_expira_em: string | null;
+}
+
+export async function lerRecuperacao(email: string): Promise<LinhaRecuperacao | null> {
+  const sql = cliente();
+  const linhas = (await sql`
+    SELECT email, codigo_hash, salt, expira_em, tentativas, enviado_em, token_hash, token_expira_em
+    FROM recuperacao_senha WHERE email = ${email}
+  `) as LinhaRecuperacao[];
+  return linhas[0] ?? null;
+}
+
+export async function salvarCodigo(
+  email: string,
+  codigoHash: string,
+  salt: string,
+  expiraEm: Date
+): Promise<void> {
+  const sql = cliente();
+  const expira = expiraEm.toISOString();
+  await sql`
+    INSERT INTO recuperacao_senha (email, codigo_hash, salt, expira_em, tentativas, enviado_em, token_hash, token_expira_em)
+    VALUES (${email}, ${codigoHash}, ${salt}, ${expira}::timestamptz, 0, now(), NULL, NULL)
+    ON CONFLICT (email) DO UPDATE SET
+      codigo_hash = EXCLUDED.codigo_hash, salt = EXCLUDED.salt, expira_em = EXCLUDED.expira_em,
+      tentativas = 0, enviado_em = now(), token_hash = NULL, token_expira_em = NULL
+  `;
+}
+
+export async function somarTentativa(email: string): Promise<void> {
+  const sql = cliente();
+  await sql`UPDATE recuperacao_senha SET tentativas = tentativas + 1 WHERE email = ${email}`;
+}
+
+export async function salvarToken(email: string, tokenHash: string, expiraEm: Date): Promise<void> {
+  const sql = cliente();
+  const expira = expiraEm.toISOString();
+  await sql`
+    UPDATE recuperacao_senha
+    SET codigo_hash = NULL, token_hash = ${tokenHash}, token_expira_em = ${expira}::timestamptz
+    WHERE email = ${email}
+  `;
+}
+
+export async function apagarRecuperacao(email: string): Promise<void> {
+  const sql = cliente();
+  await sql`DELETE FROM recuperacao_senha WHERE email = ${email}`;
 }

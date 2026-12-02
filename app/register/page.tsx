@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { usuariosStore, sessaoStore } from "@/lib/users";
+import { usuariosStore, sessaoStore, emailValido } from "@/lib/users";
 import { statusRemoto } from "@/lib/sync";
 
 export default function RegisterPage() {
   const router = useRouter();
   const [usuario, setUsuario] = useState("");
+  const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
   const [erro, setErro] = useState("");
@@ -48,6 +49,18 @@ export default function RegisterPage() {
       setErro("Preencha usuário e senha.");
       return;
     }
+    if (!emailValido(email)) {
+      setErro("Digite um e-mail válido.");
+      return;
+    }
+    if (usuariosStore.emailExiste(email)) {
+      setErro("Esse e-mail já está cadastrado em outra conta.");
+      return;
+    }
+    if (senha.length < 6) {
+      setErro("A senha precisa ter pelo menos 6 caracteres.");
+      return;
+    }
     if (senha !== confirmarSenha) {
       setErro("As senhas não coincidem.");
       return;
@@ -56,7 +69,7 @@ export default function RegisterPage() {
       setErro("Esse nome de usuário já existe.");
       return;
     }
-    const novo = usuariosStore.criar(usuario, senha);
+    const novo = usuariosStore.criar(usuario, senha, email);
 
     if (logadoComoAdmin) {
       router.push("/usuarios");
@@ -103,8 +116,20 @@ export default function RegisterPage() {
 
           <div className="flex items-center rounded-full border-2 border-gray-400 px-5 h-[55px]">
             <input
+              type="email"
+              placeholder="E-mail (usado para recuperar a senha)"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full bg-transparent outline-none text-white placeholder-white"
+            />
+          </div>
+
+          <div className="flex items-center rounded-full border-2 border-gray-400 px-5 h-[55px]">
+            <input
               type="password"
-              placeholder="Senha"
+              placeholder="Senha (mínimo 6 caracteres)"
               required
               value={senha}
               onChange={(e) => setSenha(e.target.value)}

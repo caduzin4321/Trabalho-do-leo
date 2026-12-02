@@ -6,6 +6,7 @@ export interface Usuario {
   senha: string;
   criadoEm: string;
   isAdmin: boolean;
+  email?: string; // usado na recuperação de senha (código por e-mail)
 }
 
 export interface Sessao {
@@ -38,10 +39,14 @@ function readAll(): Usuario[] {
   }
 }
 
-function writeAll(items: Usuario[]) {
+function writeAll(items: Usuario[], sincronizar = true) {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(KEY, JSON.stringify(items));
-  notificarMudanca(KEY); // espelha no banco permanente
+  if (sincronizar) notificarMudanca(KEY); // espelha no banco permanente
+}
+
+export function emailValido(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
 }
 
 export const usuariosStore = {
@@ -51,12 +56,19 @@ export const usuariosStore = {
   existe(nomeUsuario: string): boolean {
     return readAll().some((u) => u.nomeUsuario.toLowerCase() === nomeUsuario.toLowerCase());
   },
-  criar(nomeUsuario: string, senha: string): Usuario {
+  emailExiste(email: string, ignorarId?: string): boolean {
+    const alvo = email.trim().toLowerCase();
+    return readAll().some(
+      (u) => u.id !== ignorarId && (u.email ?? "").toLowerCase() === alvo
+    );
+  },
+  criar(nomeUsuario: string, senha: string, email?: string): Usuario {
     const items = readAll();
     const novo: Usuario = {
       id: crypto.randomUUID(),
       nomeUsuario,
       senha,
+      email: email?.trim() || undefined,
       criadoEm: new Date().toISOString(),
       isAdmin: items.length === 0, // o primeiro usuário cadastrado vira admin
     };
@@ -83,6 +95,23 @@ export const usuariosStore = {
   remover(id: string) {
     const items = readAll().filter((u) => u.id !== id);
     writeAll(items);
+  },
+  // Altera nome, e-mail e/ou senha de um usuário (a conferência da senha atual
+  // é feita por quem chama). Com sincronizar=false só muda o navegador, usado
+  // quando o servidor já gravou a mudança no banco.
+  atualizarPerfil(
+    id: string,
+    patch: { nomeUsuario?: string; email?: string; senha?: string },
+    sincronizar = true
+  ): Usuario | null {
+    const items = readAll();
+    const alvo = items.find((u) => u.id === id);
+    if (!alvo) return null;
+    if (patch.nomeUsuario !== undefined) alvo.nomeUsuario = patch.nomeUsuario;
+    if (patch.email !== undefined) alvo.email = patch.email.trim();
+    if (patch.senha !== undefined) alvo.senha = patch.senha;
+    writeAll(items, sincronizar);
+    return alvo;
   },
   // Promove (ou rebaixa) um usuário. Sempre deve restar ao menos um administrador.
   definirAdmin(id: string, admin: boolean): { ok: boolean; erro?: string } {

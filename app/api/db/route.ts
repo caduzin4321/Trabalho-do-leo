@@ -7,6 +7,7 @@ import {
   gravar,
   identificar,
   lerTudo,
+  type UsuarioDb,
 } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -42,7 +43,7 @@ export async function PUT(req: Request) {
     }
 
     await garantirTabela();
-    const { usuario, semUsuarios } = await identificar(req);
+    const { usuario, usuarios, semUsuarios } = await identificar(req);
 
     if (semUsuarios) {
       // Banco ainda vazio: só aceita a criação do primeiro usuário (o administrador).
@@ -59,7 +60,21 @@ export async function PUT(req: Request) {
       }
     }
 
-    await gravar(chave, valor);
+    let paraGravar: unknown[] = valor;
+    if (chave === CHAVE_USUARIOS && !semUsuarios) {
+      // Nome, e-mail e senha são alterados só pelo próprio usuário
+      // (/api/db/conta) ou pela recuperação por e-mail. Uma lista antiga enviada por um admin
+      // não pode desfazer essas mudanças.
+      const noBanco = new Map(usuarios.map((u) => [u.id, u]));
+      paraGravar = (valor as UsuarioDb[]).map((u) => {
+        const atual = noBanco.get(u.id);
+        return atual
+          ? { ...u, nomeUsuario: atual.nomeUsuario, senha: atual.senha, email: atual.email }
+          : u;
+      });
+    }
+
+    await gravar(chave, paraGravar);
     return NextResponse.json({ ok: true });
   } catch (e) {
     console.error("PUT /api/db", e);

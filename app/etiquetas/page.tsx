@@ -1,8 +1,115 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { gerarCodigoEtiqueta, PADRAO_PADRAO } from "@/lib/etiquetas";
-import { Input, Button, Card, Label } from "@/components/ui";
+import { Input, Select, Button, Card, Label } from "@/components/ui";
+
+type Modelo = "bandeira" | "simples";
+
+interface ItemEtiqueta {
+  codigo: string;
+  detalhe: string;
+}
+
+const MM_PT = 2.835; // 1 mm = 2,835 pontos
+
+// Uma etiqueta de cabo pronta para imprimir. Cores fixas (preto no branco),
+// para sair igual no papel em qualquer tema do site.
+function EtiquetaCabo({
+  item,
+  modelo,
+  larguraMm,
+  alturaMm,
+  mostrarDetalhe,
+}: {
+  item: ItemEtiqueta;
+  modelo: Modelo;
+  larguraMm: number;
+  alturaMm: number;
+  mostrarDetalhe: boolean;
+}) {
+  const CENTRO_MM = 12; // faixa lisa que dá a volta no cabo (modelo bandeira)
+  const textoMm = modelo === "bandeira" ? (larguraMm - CENTRO_MM) / 2 - 2 : larguraMm - 4;
+  const fonteMm = Math.max(
+    2,
+    Math.min(textoMm / (Math.max(item.codigo.length, 1) * 0.66), alturaMm * (mostrarDetalhe ? 0.42 : 0.55))
+  );
+  const detalheMm = Math.min(alturaMm * 0.16, 2.6);
+
+  const texto = (
+    <div
+      style={{
+        flex: modelo === "bandeira" ? `0 0 ${(larguraMm - CENTRO_MM) / 2}mm` : "1 1 auto",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        textAlign: "center",
+        overflow: "hidden",
+        padding: "0 1mm",
+      }}
+    >
+      <div
+        style={{
+          fontFamily: "Arial, Helvetica, sans-serif",
+          fontWeight: 700,
+          fontSize: `${(fonteMm * MM_PT).toFixed(1)}pt`,
+          lineHeight: 1.05,
+          whiteSpace: "nowrap",
+        }}
+      >
+        {item.codigo}
+      </div>
+      {mostrarDetalhe && item.detalhe && (
+        <div
+          style={{
+            marginTop: "0.8mm",
+            fontFamily: "Arial, Helvetica, sans-serif",
+            fontSize: `${(detalheMm * MM_PT).toFixed(1)}pt`,
+            lineHeight: 1.1,
+            whiteSpace: "nowrap",
+          }}
+        >
+          {item.detalhe}
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <div
+      style={{
+        boxSizing: "border-box",
+        width: `${larguraMm}mm`,
+        height: `${alturaMm}mm`,
+        display: "flex",
+        alignItems: "stretch",
+        background: "#ffffff",
+        color: "#000000",
+        border: "0.3mm dashed #777777", // linha de corte
+        breakInside: "avoid",
+        pageBreakInside: "avoid",
+      }}
+    >
+      {modelo === "bandeira" ? (
+        <>
+          {texto}
+          <div
+            style={{
+              flex: `0 0 ${CENTRO_MM}mm`,
+              borderLeft: "0.25mm dotted #999999",
+              borderRight: "0.25mm dotted #999999",
+            }}
+          />
+          {texto}
+        </>
+      ) : (
+        texto
+      )}
+    </div>
+  );
+}
 
 export default function EtiquetasPage() {
   const [padrao, setPadrao] = useState(PADRAO_PADRAO);
@@ -12,6 +119,14 @@ export default function EtiquetasPage() {
   const [porta, setPorta] = useState("1");
   const [seqInicial, setSeqInicial] = useState("1");
   const [quantidade, setQuantidade] = useState("5");
+
+  // Etiqueta para impressão
+  const [modelo, setModelo] = useState<Modelo>("bandeira");
+  const [larguraTxt, setLarguraTxt] = useState("70");
+  const [alturaTxt, setAlturaTxt] = useState("25");
+  const [mostrarDetalhe, setMostrarDetalhe] = useState(true);
+  const [montado, setMontado] = useState(false);
+  useEffect(() => setMontado(true), []);
 
   const seqBase = Number(seqInicial) || 1;
   const qtd = Math.max(1, Number(quantidade) || 1);
@@ -25,6 +140,35 @@ export default function EtiquetasPage() {
       porta: Number(porta) + i,
       seq: seqBase + i,
     })
+  );
+
+  const larguraMm = Math.min(200, Math.max(30, Number(larguraTxt) || 70));
+  const alturaMm = Math.min(100, Math.max(10, Number(alturaTxt) || 25));
+  const portaBase = Number(porta);
+  const itens: ItemEtiqueta[] = etiquetas.map((codigo, i) => ({
+    codigo,
+    detalhe: [
+      `${bloco}${sala}`.trim(),
+      patchPanel.trim(),
+      Number.isFinite(portaBase) && porta !== "" ? `Porta ${portaBase + i}` : "",
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  }));
+
+  const folha = (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "2mm", alignContent: "flex-start" }}>
+      {itens.map((item, idx) => (
+        <EtiquetaCabo
+          key={idx}
+          item={item}
+          modelo={modelo}
+          larguraMm={larguraMm}
+          alturaMm={alturaMm}
+          mostrarDetalhe={mostrarDetalhe}
+        />
+      ))}
+    </div>
   );
 
   function copiarTudo() {
@@ -133,7 +277,80 @@ export default function EtiquetasPage() {
             </div>
           </Card>
         </div>
+
+        {/* ---------- Etiqueta para imprimir ---------- */}
+        <Card className="mt-6">
+          <h2 className="mb-1 font-semibold text-white">Etiquetas para imprimir</h2>
+          <p className="mb-4 text-sm text-slate-300">
+            Gera as {etiquetas.length} etiquetas acima prontas para papel adesivo. Recorte na
+            linha tracejada e cole no cabo.
+          </p>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+            <div className="sm:col-span-2">
+              <Label>Modelo</Label>
+              <Select value={modelo} onChange={(e) => setModelo(e.target.value as Modelo)}>
+                <option value="bandeira">Bandeira (código dos dois lados, dobra no cabo)</option>
+                <option value="simples">Simples (código único, enrola no cabo)</option>
+              </Select>
+            </div>
+            <div>
+              <Label>Largura (mm)</Label>
+              <Input
+                type="number"
+                min={30}
+                max={200}
+                value={larguraTxt}
+                onChange={(e) => setLarguraTxt(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label>Altura (mm)</Label>
+              <Input
+                type="number"
+                min={10}
+                max={100}
+                value={alturaTxt}
+                onChange={(e) => setAlturaTxt(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <label className="mt-3 flex items-center gap-2 text-sm text-slate-200">
+            <input
+              type="checkbox"
+              checked={mostrarDetalhe}
+              onChange={(e) => setMostrarDetalhe(e.target.checked)}
+            />
+            Mostrar sala, patch panel e porta embaixo do código
+          </label>
+
+          <div
+            className="mt-4 overflow-x-auto rounded-md border border-white/10 p-4"
+            style={{ background: "#e5e7eb" }}
+            aria-label="Pré-visualização das etiquetas"
+          >
+            {folha}
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Button onClick={() => window.print()}>Imprimir etiquetas</Button>
+            <span className="text-xs text-slate-400">
+              Na janela de impressão, escolha escala 100% (sem “ajustar à página”) para manter o
+              tamanho em milímetros.
+            </span>
+          </div>
+        </Card>
       </main>
+
+      {/* Cópia usada só na impressão: o resto do site some do papel */}
+      {montado &&
+        createPortal(
+          <div id="area-impressao-raiz" style={{ display: "none" }}>
+            {folha}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

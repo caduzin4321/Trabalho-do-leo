@@ -240,9 +240,6 @@ export default function AppSidebar({
             title={recolhida ? "Sair da conta" : undefined}
             className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-red-300 transition hover:bg-red-500/10 hover:text-red-200"
           >
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center text-lg">
-              ↪
-            </span>
 
             {!recolhida && "Sair da conta"}
           </button>

@@ -49,3 +49,20 @@ administrador cadastra usuários na tela Usuários.
 
 **Recuperar senha do admin:** no SQL Editor da Neon, edite a linha
 `auth:usuarios` da tabela `kv_store`.
+
+
+## Recuperação de senha por e-mail (código de 6 dígitos)
+
+Na tela "Esqueci a senha" a pessoa digita **só o e-mail**. Se ele estiver
+cadastrado, o site envia um código de 6 números (vale 10 minutos, 5 tentativas,
+novo envio a cada 60 s). Depois de digitar o código certo, ela escolhe a nova senha.
+
+1. Crie uma conta em https://resend.com e gere uma **API Key**.
+2. Cadastre `RESEND_API_KEY` (e `EMAIL_FROM`) na Vercel e faça o redeploy.
+3. Para o e-mail chegar a **qualquer pessoa**, verifique um domínio seu em
+   Resend > Domains e use um remetente desse domínio em `EMAIL_FROM`.
+   Sem domínio verificado, o Resend só entrega para o e-mail da sua própria conta.
+4. Contas antigas não têm e-mail: entre no sistema e cadastre o e-mail em
+   Configurações > Dados da conta. Contas novas já informam o e-mail no cadastro.
+
+Essa recuperação exige o banco de dados (Neon) configurado.
