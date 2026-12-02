@@ -4,6 +4,23 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { gerarCodigoEtiqueta, PADRAO_PADRAO } from "@/lib/etiquetas";
 import { Input, Select, Button, Card, Label } from "@/components/ui";
+import { salasStore, type Sala } from "@/lib/salas";
+import { patchPanelsStore } from "@/lib/storage";
+import type { PatchPanel } from "@/lib/types";
+
+const OUTRA = "__outra__";
+
+// "Sala 101" -> "101"; "Secretaria" -> "SECRETARIA"
+function codigoDaSala(nome: string): string {
+  const numeros = nome.match(/\d+/g);
+  if (numeros) return numeros.join("");
+  return nome
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^A-Za-z0-9]/g, "")
+    .toUpperCase()
+    .slice(0, 10);
+}
 
 type Modelo = "bandeira" | "simples";
 
@@ -120,6 +137,42 @@ export default function EtiquetasPage() {
   const [seqInicial, setSeqInicial] = useState("1");
   const [quantidade, setQuantidade] = useState("5");
 
+  // Salas e patch panels já cadastrados
+  const [salasCad, setSalasCad] = useState<Sala[]>([]);
+  const [ppsCad, setPpsCad] = useState<PatchPanel[]>([]);
+  const [salaSel, setSalaSel] = useState<string>(OUTRA); // id da sala ou OUTRA
+  const [ppSel, setPpSel] = useState<string>(OUTRA); // código do patch panel ou OUTRA
+
+  useEffect(() => {
+    const salas = salasStore.list();
+    const pps = patchPanelsStore.list();
+    setSalasCad(salas);
+    setPpsCad(pps);
+    if (salas.length > 0) {
+      setSalaSel(salas[0].id);
+      setSala(codigoDaSala(salas[0].nome));
+      if (salas[0].bloco) setBloco(salas[0].bloco);
+    }
+    if (pps.length > 0) {
+      setPpSel(pps[0].codigo);
+      setPatchPanel(pps[0].codigo);
+    }
+  }, []);
+
+  function escolherSala(valor: string) {
+    setSalaSel(valor);
+    const encontrada = salasCad.find((s) => s.id === valor);
+    if (encontrada) {
+      setSala(codigoDaSala(encontrada.nome));
+      setBloco(encontrada.bloco ?? ""); // o bloco vem do cadastro da sala
+    }
+  }
+
+  function escolherPatchPanel(valor: string) {
+    setPpSel(valor);
+    if (valor !== OUTRA) setPatchPanel(valor);
+  }
+
   // Etiqueta para impressão
   const [modelo, setModelo] = useState<Modelo>("bandeira");
   const [larguraTxt, setLarguraTxt] = useState("70");
@@ -130,6 +183,12 @@ export default function EtiquetasPage() {
 
   const seqBase = Number(seqInicial) || 1;
   const qtd = Math.max(1, Number(quantidade) || 1);
+
+  const ppAtual = ppsCad.find((p) => p.codigo === patchPanel);
+  const portaExcede =
+    !!ppAtual &&
+    Number.isFinite(Number(porta)) &&
+    Number(porta) + qtd - 1 > ppAtual.totalPortas;
 
   const etiquetas = Array.from({ length: qtd }, (_, i) =>
     gerarCodigoEtiqueta(padrao, {
@@ -200,28 +259,78 @@ export default function EtiquetasPage() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
+                  <Label>Sala</Label>
+                  <Select value={salaSel} onChange={(e) => escolherSala(e.target.value)}>
+                    {salasCad.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.nome}
+                        {s.bloco ? ` (Bloco ${s.bloco})` : ""}
+                      </option>
+                    ))}
+                    <option value={OUTRA}>Outra (digitar)</option>
+                  </Select>
+                </div>
+                <div>
                   <Label>Bloco</Label>
                   <Input
                     value={bloco}
                     onChange={(e) => setBloco(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <Label>Sala</Label>
-                  <Input
-                    value={sala}
-                    onChange={(e) => setSala(e.target.value)}
+                    placeholder="preenchido pela sala"
                   />
                 </div>
               </div>
+              {salasCad.length === 0 && (
+                <p className="-mt-1 text-xs text-slate-400">
+                  Nenhuma sala cadastrada ainda. Cadastre em “Minhas salas” para escolher aqui,
+                  ou digite o bloco e a sala.
+                </p>
+              )}
               <div className="grid grid-cols-2 gap-3">
                 <div>
+                  <Label>Código da sala na etiqueta</Label>
+                  <Input
+                    value={sala}
+                    onChange={(e) => setSala(e.target.value)}
+                    placeholder="ex.: 101"
+                  />
+                </div>
+                <div>
                   <Label>Patch Panel</Label>
+                  {ppsCad.length > 0 ? (
+                    <Select value={ppSel} onChange={(e) => escolherPatchPanel(e.target.value)}>
+                      {ppsCad.map((p) => (
+                        <option key={p.id} value={p.codigo}>
+                          {p.codigo}
+                          {p.local ? ` – ${p.local}` : ""}
+                        </option>
+                      ))}
+                      <option value={OUTRA}>Outro (digitar)</option>
+                    </Select>
+                  ) : (
+                    <Input
+                      value={patchPanel}
+                      onChange={(e) => setPatchPanel(e.target.value)}
+                      placeholder="ex.: PP01"
+                    />
+                  )}
+                </div>
+              </div>
+              {ppsCad.length > 0 && ppSel === OUTRA && (
+                <div>
+                  <Label>Código do patch panel</Label>
                   <Input
                     value={patchPanel}
                     onChange={(e) => setPatchPanel(e.target.value)}
+                    placeholder="ex.: PP01"
                   />
                 </div>
+              )}
+              {ppsCad.length === 0 && (
+                <p className="-mt-1 text-xs text-slate-400">
+                  Nenhum patch panel cadastrado ainda. Cadastre em Inventário para escolher aqui.
+                </p>
+              )}
+              <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label>Porta inicial</Label>
                   <Input
@@ -229,6 +338,12 @@ export default function EtiquetasPage() {
                     value={porta}
                     onChange={(e) => setPorta(e.target.value)}
                   />
+                  {portaExcede && ppAtual && (
+                    <p className="mt-1 text-xs text-amber-300">
+                      O patch panel {ppAtual.codigo} tem {ppAtual.totalPortas} portas, mas as
+                      etiquetas vão até a porta {portaBase + qtd - 1}.
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">

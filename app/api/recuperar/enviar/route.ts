@@ -16,11 +16,35 @@ export const dynamic = "force-dynamic";
 const ESPERA_ENTRE_ENVIOS_S = 60;
 const VALIDADE_CODIGO_MIN = 10;
 
+// Traduz o erro do Resend para algo que quem administra o site consiga corrigir.
+function explicarFalhaEnvio(erro?: string): string {
+  const e = (erro ?? "").toLowerCase();
+  if (e.includes("only send testing emails") || e.includes("verify a domain") || e.includes("own email")) {
+    return "O Resend só envia para o e-mail dono da conta enquanto não houver um domínio verificado. Verifique um domínio no Resend e defina EMAIL_FROM com um endereço desse domínio.";
+  }
+  if (e.includes("domain is not verified") || e.includes("not verified")) {
+    return "O domínio do remetente (EMAIL_FROM) ainda não foi verificado no Resend.";
+  }
+  if (e.includes("api key") || e.includes("unauthorized") || e.includes("restricted")) {
+    return "A chave RESEND_API_KEY é inválida ou não tem permissão para enviar e-mails.";
+  }
+  if (e.includes("invalid") && e.includes("from")) {
+    return "O remetente EMAIL_FROM está em formato inválido. Use: Nexo <nao-responda@seudominio.com.br>";
+  }
+  return "Não foi possível enviar o e-mail agora. Tente novamente em instantes.";
+}
+
 // Passo 1: recebe o e-mail, confere se está cadastrado e envia o código de 6 dígitos.
 export async function POST(req: Request) {
-  if (!dbAtivo() || !emailConfigurado()) {
+  if (!dbAtivo()) {
     return NextResponse.json(
-      { error: "A recuperação por e-mail ainda não está configurada no servidor." },
+      { error: "Recuperação indisponível: o banco de dados (DATABASE_URL) não está configurado no servidor." },
+      { status: 503 }
+    );
+  }
+  if (!emailConfigurado()) {
+    return NextResponse.json(
+      { error: "Recuperação indisponível: a variável RESEND_API_KEY não está configurada no servidor (Vercel > Settings > Environment Variables)." },
       { status: 503 }
     );
   }
@@ -61,10 +85,7 @@ export async function POST(req: Request) {
     const envio = await enviarCodigoRecuperacao(alvo, usuario.nomeUsuario, codigo);
     if (!envio.ok) {
       await apagarRecuperacao(alvo);
-      return NextResponse.json(
-        { error: "Não foi possível enviar o e-mail agora. Tente novamente em instantes." },
-        { status: 502 }
-      );
+      return NextResponse.json({ error: explicarFalhaEnvio(envio.erro) }, { status: 502 });
     }
 
     return NextResponse.json({ ok: true, validadeMin: VALIDADE_CODIGO_MIN });
