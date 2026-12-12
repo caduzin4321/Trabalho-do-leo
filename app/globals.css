@@ -1,0 +1,181 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Paleta da página inicial:
+   fundo #080D14 · seções #0C141F · cards #111D2A · rodapé #060B12
+   destaque verde-limão (lime-300) · bordas white/10 */
+:root {
+  --background: #f5f7fa;
+  --foreground: #172033;
+}
+
+html {
+  min-height: 100%;
+  background: #f5f7fa;
+}
+
+body {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--foreground);
+  background: transparent;
+}
+
+/* Fundo escuro com brilhos suaves (azul e verde-limão), como na página inicial */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background-color: #f5f7fa;
+  background-image:
+    radial-gradient(
+      circle at 15% 20%,
+      rgba(37, 99, 235, 0.035),
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at 85% 75%,
+      rgba(37, 99, 235, 0.025),
+      transparent 38%
+    ),
+    linear-gradient(135deg, #f5f7fa 0%, #eef2f7 50%, #f8fafc 100%);
+}
+
+/* Textura discreta de pontos */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.12) 1px,
+    transparent 1px
+  );
+
+  background-size: 32px 32px;
+  opacity: 0.2;
+}
+
+/* Lista suspensa dos campos <select> no tema escuro */
+select option {
+  background: #0c141f;
+  color: #ffffff;
+}
+
+/* Evita imagens e elementos ultrapassando a tela */
+img {
+  max-width: 100%;
+}
+
+/* ===================== TEMA CLARO =====================
+   Ativado por <html data-tema="claro"> (Configurações). Reaproveita as mesmas
+   classes do tema escuro e só troca as cores. */
+html[data-tema="claro"] {
+  --foreground: #0f172a;
+  color-scheme: light;
+  background: #f1f5f9;
+}
+html[data-tema="claro"] body::before {
+  background-color: #f1f5f9;
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(37, 99, 235, 0.07), transparent 35%),
+    radial-gradient(circle at 85% 75%, rgba(101, 163, 13, 0.07), transparent 38%),
+    linear-gradient(135deg, #f8fafc 0%, #f1f5f9 50%, #f8fafc 100%);
+}
+html[data-tema="claro"] body::after {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.12) 1px, transparent 1px);
+  opacity: 0.25;
+}
+html[data-tema="claro"] select option { background: #ffffff; color: #0f172a; }
+
+/* fundos */
+html[data-tema="claro"] .bg-\[\#111D2A\] { background-color: #ffffff; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); }
+html[data-tema="claro"] .bg-\[\#0C141F\] { background-color: #f8fafc; }
+html[data-tema="claro"] .bg-white\/5 { background-color: rgba(15, 23, 42, 0.04); }
+html[data-tema="claro"] .bg-white\/10 { background-color: rgba(15, 23, 42, 0.07); }
+html[data-tema="claro"] .hover\:bg-white\/20:hover { background-color: rgba(15, 23, 42, 0.12); }
+html[data-tema="claro"] .hover\:bg-white\/10:hover { background-color: rgba(15, 23, 42, 0.07); }
+html[data-tema="claro"] .bg-red-500\/10,
+html[data-tema="claro"] .bg-red-500\/15 { background-color: rgba(220, 38, 38, 0.1); }
+html[data-tema="claro"] .hover\:bg-red-500\/10:hover { background-color: rgba(220, 38, 38, 0.1); }
+html[data-tema="claro"] .hover\:bg-red-500\/25:hover { background-color: rgba(220, 38, 38, 0.18); }
+html[data-tema="claro"] .bg-green-500\/10,
+html[data-tema="claro"] .bg-green-500\/15 { background-color: rgba(22, 163, 74, 0.12); }
+html[data-tema="claro"] .bg-lime-300\/5,
+html[data-tema="claro"] .bg-lime-300\/10 { background-color: rgba(101, 163, 13, 0.12); }
+
+/* bordas */
+html[data-tema="claro"] .border-white\/10 { border-color: rgba(15, 23, 42, 0.12); }
+html[data-tema="claro"] .border-white\/30 { border-color: rgba(15, 23, 42, 0.25); }
+html[data-tema="claro"] .border-gray-400 { border-color: #94a3b8; }
+html[data-tema="claro"] .border-lime-300\/20 { border-color: rgba(101, 163, 13, 0.35); }
+html[data-tema="claro"] .hover\:border-blue-400\/40:hover { border-color: rgba(37, 99, 235, 0.4); }
+
+/* textos */
+html[data-tema="claro"] .text-white { color: #0f172a; }
+html[data-tema="claro"] .hover\:text-white:hover { color: #000000; }
+html[data-tema="claro"] .text-slate-200 { color: #1e293b; }
+html[data-tema="claro"] .hover\:text-slate-200:hover { color: #1e293b; }
+html[data-tema="claro"] .text-slate-300 { color: #334155; }
+html[data-tema="claro"] .text-slate-400 { color: #475569; }
+html[data-tema="claro"] .placeholder-slate-500::placeholder { color: #64748b; }
+html[data-tema="claro"] .placeholder-white::placeholder { color: #475569; }
+html[data-tema="claro"] .text-lime-300 { color: #3f6212; }
+html[data-tema="claro"] .hover\:text-lime-200:hover { color: #365314; }
+html[data-tema="claro"] .text-red-300,
+html[data-tema="claro"] .text-red-400 { color: #b91c1c; }
+html[data-tema="claro"] .hover\:text-red-200:hover,
+html[data-tema="claro"] .hover\:text-red-400:hover { color: #991b1b; }
+html[data-tema="claro"] .text-green-300,
+html[data-tema="claro"] .text-green-400 { color: #15803d; }
+html[data-tema="claro"] .text-amber-300 { color: #b45309; }
+/* o texto dentro dos botões verde-limão continua escuro */
+html[data-tema="claro"] .bg-lime-300 { color: #101810; }
+
+/* ===================== IMPRESSÃO DE ETIQUETAS =====================
+   Na impressão só aparece a folha de etiquetas (#area-impressao-raiz). */
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  body::before,
+  body::after {
+    display: none !important;
+  }
+  body > *:not(#area-impressao-raiz) {
+    display: none !important;
+  }
+  #area-impressao-raiz {
+    display: block !important;
+  }
+  #area-impressao-raiz * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+
+/* Conteúdo interno alinhado ao padrão claro do painel NetDoc; a sidebar mantém o azul-marinho. */
+main .text-white { color: #172033; }
+main .text-slate-200, main .text-slate-300 { color: #64748b; }
+main .text-slate-400 { color: #64748b; }
+main .bg-\[\#111D2A\], main .bg-\[\#111d2a\] { background-color: #ffffff; border-color: #e2e8f0; box-shadow: 0 1px 2px rgba(15,23,42,.05); }
+main .bg-white\/5 { background-color: #f8fafc; }
+main .border-white\/10 { border-color: #e2e8f0; }
+main .bg-lime-300 { background-color: #2563eb; color: #ffffff; }
+main .text-lime-300 { color: #2563eb; }
+main .hover\:bg-lime-200:hover { background-color: #1d4ed8; }
