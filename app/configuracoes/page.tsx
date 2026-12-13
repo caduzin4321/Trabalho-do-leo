@@ -132,40 +132,26 @@ export default function ConfiguracoesPage() {
     <div className="min-h-screen px-5 py-16">
       <div className="mx-auto max-w-5xl">
         <div className="mb-8">
-          <p className="mb-2 text-sm text-blue-600">Sistema / Configurações</p>
-          <h1 className="text-3xl font-bold text-slate-900">Configurações</h1>
-          <p className="mt-2 text-slate-500">
+          <p className="mb-2 text-sm text-lime-300">Sistema / Configurações</p>
+          <h1 className="text-3xl font-bold text-white">Configurações</h1>
+          <p className="mt-2 text-slate-400">
             Gerencie suas informações e preferências do sistema.
           </p>
         </div>
 
-        {/* Módulos técnicos: atalhos para administrar a infraestrutura */}
-        <section className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="mb-1 text-xl font-semibold text-slate-900">Configurações da infraestrutura</h2>
-          <p className="mb-4 text-sm text-slate-500">Acesse os cadastros para incluir e administrar os componentes da rede.</p>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              ["Pontos de Rede", "/inventario"], ["Patch Panels e Switches", "/inventario?aba=patchpanels"],
-              ["Racks", "/gestao/racks"], ["Dispositivos", "/gestao/dispositivos"],
-              ["Manutenção", "/gestao/manutencao"], ["Salas e ambientes", "/dashboard#salas"],
-              ["Testes de certificação", "/certificacao"], ["Relatórios", "/gestao/relatorios"],
-            ].map(([label, href]) => <Link key={href} href={href} className="rounded-lg border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 transition hover:border-blue-300 hover:bg-blue-50">{label} <span className="float-right text-blue-600">→</span></Link>)}
-          </div>
-        </section>
-
         {/* Perfil */}
-        <section className="mb-6 rounded-xl border border-slate-200 bg-white shadow-sm p-6">
-          <h2 className="mb-5 text-xl font-semibold text-slate-900">Perfil do usuário</h2>
+        <section className="mb-6 rounded-xl border border-white/10 bg-[#111D2A] p-6">
+          <h2 className="mb-5 text-xl font-semibold text-white">Perfil do usuário</h2>
           <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-600 text-2xl font-bold text-white">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-lime-300 text-2xl font-bold text-[#101810]">
               {sessao.nomeUsuario.charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0">
-              <h3 className="truncate text-lg font-semibold text-slate-900">{sessao.nomeUsuario}</h3>
-              <p className="truncate text-sm text-slate-500">
+              <h3 className="truncate text-lg font-semibold text-white">{sessao.nomeUsuario}</h3>
+              <p className="truncate text-sm text-slate-400">
                 {emailAtual || "Nenhum e-mail cadastrado"}
               </p>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-400">
                 {sessao.isAdmin ? "Administrador" : "Usuário comum"}
               </p>
             </div>
@@ -173,9 +159,9 @@ export default function ConfiguracoesPage() {
         </section>
 
         {/* Dados da conta */}
-        <section className="mb-6 rounded-xl border border-slate-200 bg-white shadow-sm p-6">
-          <h2 className="mb-1 text-xl font-semibold text-slate-900">Dados da conta</h2>
-          <p className="mb-5 text-sm text-slate-500">
+        <section className="mb-6 rounded-xl border border-white/10 bg-[#111D2A] p-6">
+          <h2 className="mb-1 text-xl font-semibold text-white">Dados da conta</h2>
+          <p className="mb-5 text-sm text-slate-400">
             Altere seu nome de usuário e o e-mail usado para recuperar a senha.
             {!emailAtual && " Cadastre um e-mail para poder recuperar sua senha depois."}
           </p>
@@ -221,9 +207,9 @@ export default function ConfiguracoesPage() {
         </section>
 
         {/* Segurança */}
-        <section className="mb-6 rounded-xl border border-slate-200 bg-white shadow-sm p-6">
-          <h2 className="mb-1 text-xl font-semibold text-slate-900">Alterar senha</h2>
-          <p className="mb-5 text-sm text-slate-500">
+        <section className="mb-6 rounded-xl border border-white/10 bg-[#111D2A] p-6">
+          <h2 className="mb-1 text-xl font-semibold text-white">Alterar senha</h2>
+          <p className="mb-5 text-sm text-slate-400">
             Escolha uma senha nova com pelo menos 6 caracteres.
           </p>
 
@@ -263,9 +249,9 @@ export default function ConfiguracoesPage() {
                 {salvandoSenha ? "Salvando..." : "Alterar senha"}
               </Button>
               <MensagemAviso aviso={avisoSenha} />
-              <p className="mt-4 text-sm text-slate-500">
+              <p className="mt-4 text-sm text-slate-400">
                 Esqueceu a senha atual?{" "}
-                <Link href="/forgot-password" className="font-medium text-blue-600 hover:text-lime-200">
+                <Link href="/forgot-password" className="font-medium text-lime-300 hover:text-lime-200">
                   Recuperar por e-mail
                 </Link>
               </p>
@@ -274,13 +260,13 @@ export default function ConfiguracoesPage() {
         </section>
 
         {/* Preferências */}
-        <section className="mb-6 rounded-xl border border-slate-200 bg-white shadow-sm p-6">
-          <h2 className="mb-3 text-xl font-semibold text-slate-900">Preferências do sistema</h2>
+        <section className="mb-6 rounded-xl border border-white/10 bg-[#111D2A] p-6">
+          <h2 className="mb-3 text-xl font-semibold text-white">Preferências do sistema</h2>
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 py-4">
             <div>
-              <p className="font-medium text-slate-900">Tema visual</p>
-              <p className="text-sm text-slate-500">
+              <p className="font-medium text-white">Tema visual</p>
+              <p className="text-sm text-slate-400">
                 Escolha entre o tema escuro e o tema claro. Vale neste navegador.
               </p>
             </div>
@@ -293,7 +279,7 @@ export default function ConfiguracoesPage() {
                 className={`rounded-lg px-4 py-2 text-sm transition-colors ${
                   tema === "escuro"
                     ? "bg-lime-300 font-bold text-[#101810]"
-                    : "bg-white/10 text-slate-900 hover:bg-white/20"
+                    : "bg-white/10 text-white hover:bg-white/20"
                 }`}
               >
                 Escuro
@@ -305,7 +291,7 @@ export default function ConfiguracoesPage() {
                 className={`rounded-lg px-4 py-2 text-sm transition-colors ${
                   tema === "claro"
                     ? "bg-lime-300 font-bold text-[#101810]"
-                    : "bg-white/10 text-slate-900 hover:bg-white/20"
+                    : "bg-white/10 text-white hover:bg-white/20"
                 }`}
               >
                 Claro
@@ -315,8 +301,8 @@ export default function ConfiguracoesPage() {
 
           <div className="flex items-center justify-between gap-4 py-4">
             <div>
-              <p className="font-medium text-slate-900">Menu lateral</p>
-              <p className="text-sm text-slate-500">
+              <p className="font-medium text-white">Menu lateral</p>
+              <p className="text-sm text-slate-400">
                 Você pode recolher ou expandir o menu pelo botão lateral.
               </p>
             </div>
@@ -325,18 +311,18 @@ export default function ConfiguracoesPage() {
         </section>
 
         {/* Sobre */}
-        <section className="rounded-xl border border-slate-200 bg-white shadow-sm p-6">
-          <h2 className="mb-3 text-xl font-semibold text-slate-900">Sobre o sistema</h2>
-          <p className="text-sm leading-7 text-slate-500">
+        <section className="rounded-xl border border-white/10 bg-[#111D2A] p-6">
+          <h2 className="mb-3 text-xl font-semibold text-white">Sobre o sistema</h2>
+          <p className="text-sm leading-7 text-slate-400">
             Nexo, sistema de gerenciamento de rede, desenvolvido para auxiliar na organização
             das salas, inventário de cabeamento, identificação dos equipamentos e testes de
             certificação da infraestrutura de rede.
           </p>
-          <p className="mt-4 text-xs text-slate-500">Versão 1.0</p>
+          <p className="mt-4 text-xs text-slate-400">Versão 1.0</p>
         </section>
 
         <div className="mt-8">
-          <Link href="/dashboard" className="text-sm font-medium text-blue-600 hover:text-lime-200">
+          <Link href="/dashboard" className="text-sm font-medium text-lime-300 hover:text-lime-200">
             ← Voltar ao painel principal
           </Link>
         </div>

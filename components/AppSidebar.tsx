@@ -6,22 +6,23 @@ import { usePathname, useRouter } from "next/navigation";
 import { sessaoStore, type Sessao } from "@/lib/users";
 
 const MENU = [
-  { titulo: "Menu", itens: [
-    { nome: "Dashboard", href: "/dashboard", icone: "⌂" },
-    { nome: "Pontos de Rede", href: "/inventario", icone: "⌁" },
-    { nome: "Patch Panels", href: "/inventario?aba=patchpanels", icone: "▤" },
-    { nome: "Switches", href: "/inventario?aba=switches", icone: "⇄" },
-    { nome: "Racks", href: "/gestao/racks", icone: "▥" },
-    { nome: "Dispositivos", href: "/gestao/dispositivos", icone: "▣" },
-    { nome: "Manutenção", href: "/gestao/manutencao", icone: "⚒" },
-    { nome: "Testes de Certificação", href: "/certificacao", icone: "✓" },
-    { nome: "Etiquetas", href: "/etiquetas", icone: "▧" },
-    { nome: "Relatórios", href: "/gestao/relatorios", icone: "▥" },
-  ]},
-  { titulo: "Administração", itens: [
-    { nome: "Histórico", href: "/gestao/historico", icone: "◷" },
-    { nome: "Configurações", href: "/configuracoes", icone: "⚙" },
-  ]},
+  {
+    titulo: "Principal",
+    itens: [
+      { nome: "Visão geral", href: "/dashboard", icone: "⌂" },
+      { nome: "Minhas salas", href: "/dashboard#salas", icone: "▦" },
+    ],
+  },
+  {
+    titulo: "Gerenciamento",
+    itens: [
+      { nome: "Inventário de cabeamento", href: "/inventario", icone: "⌘" },
+      { nome: "Gerador de etiquetas", href: "/etiquetas", icone: "▤" },
+      { nome: "Testes de certificação", href: "/certificacao", icone: "✓" },
+      { nome: "Manutenção", href: "/manutencao", icone: "⚒" },
+      { nome: "Relatórios", href: "/relatorios", icone: "▤" },
+    ],
+  },
 ];
 
 export default function AppSidebar({
@@ -76,7 +77,11 @@ export default function AppSidebar({
     { nome: "Permissões", href: "/permissoes", icone: "★" },
     { nome: "Criar conta", href: "/register", icone: "+" },
   ];
-  const menuUsuario = [{ nome: "Usuários", href: "/usuarios", icone: "♙" }];
+
+  const menuUsuario = [
+    { nome: "Usuários", href: "/usuarios", icone: "♙" },
+    { nome: "Configurações", href: "/configuracoes", icone: "⚙" },
+  ];
 
   function linkAtivo(href: string) {
     const caminho = href.split("#")[0];
@@ -85,7 +90,7 @@ export default function AppSidebar({
       return pathname === caminho;
     }
 
-    return pathname === href.split("?")[0];
+    return pathname === href;
   }
 
   function renderLink(
@@ -102,7 +107,7 @@ export default function AppSidebar({
         onClick={() => setMobileAberto(false)}
         className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-all ${
           ativo
-            ? "bg-blue-600 text-white shadow-lg shadow-blue-950/30"
+            ? "bg-lime-300 font-bold text-[#101810] shadow-lg shadow-lime-300/10"
             : "text-slate-300 hover:bg-white/10 hover:text-white"
         }`}
       >
@@ -121,7 +126,7 @@ export default function AppSidebar({
       <button
         type="button"
         onClick={() => setMobileAberto(!mobileAberto)}
-        className="fixed left-4 top-4 z-[60] rounded-lg border border-white/10 bg-[#111f38] p-3 text-white shadow-lg lg:hidden"
+        className="fixed left-4 top-4 z-[60] rounded-lg border border-white/10 bg-[#0C141F] p-3 text-white shadow-lg lg:hidden"
         aria-label="Abrir menu"
       >
         ☰
@@ -139,7 +144,7 @@ export default function AppSidebar({
 
       {/* Barra lateral */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-white/10 bg-[#111f38] text-white shadow-2xl transition-all duration-300 ${
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-white/10 bg-[#0C141F] text-white shadow-2xl transition-all duration-300 ${
           recolhida ? "w-20" : "w-72"
         } ${
           mobileAberto

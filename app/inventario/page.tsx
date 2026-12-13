@@ -7,7 +7,6 @@ import { salasStore, type Sala } from "@/lib/salas";
 import type { PontoRede, PatchPanel, SwitchEquip, CategoriaCabo } from "@/lib/types";
 import { Input, Select, Button, Card, Label } from "@/components/ui";
 
-const CATEGORIAS: CategoriaCabo[] = ["Cat5e"];
 
 const rotuloSala = (s: Sala) => (s.bloco ? `${s.nome} — ${s.bloco}` : s.nome);
 
@@ -26,10 +25,6 @@ function SemSalas() {
 
 export default function InventarioPage() {
   const [tab, setTab] = useState<"pontos" | "patchpanels" | "switches">("pontos");
-  useEffect(() => {
-    const aba = new URLSearchParams(window.location.search).get("aba");
-    if (aba === "patchpanels" || aba === "switches") setTab(aba);
-  }, []);
 
   return (
     <div className="min-h-screen bg-transparent">
@@ -118,15 +113,6 @@ function PontosRedeTab() {
     refresh();
   }
 
-  function editar(ponto: PontoRede) {
-    const codigo = prompt("Código do ponto:", ponto.codigo);
-    if (codigo === null || !codigo.trim()) return;
-    const comprimento = prompt("Comprimento do cabo em metros:", String(ponto.comprimentoMetros));
-    if (comprimento === null) return;
-    pontosRedeStore.update(ponto.id, { codigo: codigo.trim(), comprimentoMetros: Number(comprimento) || 0, categoriaCabo: "Cat5e" });
-    refresh();
-  }
-
   function remover(id: string) {
     if (confirm("Remover este ponto de rede?")) {
       pontosRedeStore.remove(id);
@@ -180,8 +166,8 @@ function PontosRedeTab() {
             <Input type="number" value={form.portaSwitch} onChange={(e) => setForm({ ...form, portaSwitch: e.target.value })} />
           </div>
           <div>
-            <Label>Categoria do Cabo</Label>
-            <Input value="Cat 5e" readOnly />
+            <Label>Padrão de cabeamento</Label>
+            <p className="rounded-md bg-white/5 px-3 py-2 text-sm text-white">CAT 5e</p>
           </div>
           <div>
             <Label>Comprimento (metros)</Label>
@@ -225,9 +211,10 @@ function PontosRedeTab() {
                     <td className="py-2 pr-3">{sw ? `${sw.codigo} / porta ${p.portaSwitch}` : "—"}</td>
                     <td className="py-2 pr-3">{p.categoriaCabo}</td>
                     <td className="py-2 pr-3">{p.comprimentoMetros}</td>
-                    <td className="py-2 pr-3 whitespace-nowrap">
-                      <button onClick={() => editar(p)} className="mr-3 text-xs text-blue-600 hover:underline">editar</button>
-                      <button onClick={() => remover(p.id)} className="text-xs text-red-500 hover:underline">remover</button>
+                    <td className="py-2 pr-3">
+                      <button onClick={() => remover(p.id)} className="text-xs text-red-400 hover:underline">
+                        remover
+                      </button>
                     </td>
                   </tr>
                 );

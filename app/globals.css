@@ -6,13 +6,13 @@
    fundo #080D14 · seções #0C141F · cards #111D2A · rodapé #060B12
    destaque verde-limão (lime-300) · bordas white/10 */
 :root {
-  --background: #f5f7fa;
-  --foreground: #172033;
+  --background: #080d14;
+  --foreground: #f1f5f9;
 }
 
 html {
   min-height: 100%;
-  background: #f5f7fa;
+  background: #080d14;
 }
 
 body {
@@ -32,19 +32,19 @@ body::before {
   z-index: -1;
   pointer-events: none;
 
-  background-color: #f5f7fa;
+  background-color: #080d14;
   background-image:
     radial-gradient(
       circle at 15% 20%,
-      rgba(37, 99, 235, 0.035),
+      rgba(37, 99, 235, 0.1),
       transparent 35%
     ),
     radial-gradient(
       circle at 85% 75%,
-      rgba(37, 99, 235, 0.025),
+      rgba(190, 242, 100, 0.05),
       transparent 38%
     ),
-    linear-gradient(135deg, #f5f7fa 0%, #eef2f7 50%, #f8fafc 100%);
+    linear-gradient(135deg, #080d14 0%, #0c141f 50%, #080d14 100%);
 }
 
 /* Textura discreta de pontos */
@@ -167,15 +167,3 @@ html[data-tema="claro"] .bg-lime-300 { color: #101810; }
     print-color-adjust: exact;
   }
 }
-
-
-/* Conteúdo interno alinhado ao padrão claro do painel NetDoc; a sidebar mantém o azul-marinho. */
-main .text-white { color: #172033; }
-main .text-slate-200, main .text-slate-300 { color: #64748b; }
-main .text-slate-400 { color: #64748b; }
-main .bg-\[\#111D2A\], main .bg-\[\#111d2a\] { background-color: #ffffff; border-color: #e2e8f0; box-shadow: 0 1px 2px rgba(15,23,42,.05); }
-main .bg-white\/5 { background-color: #f8fafc; }
-main .border-white\/10 { border-color: #e2e8f0; }
-main .bg-lime-300 { background-color: #2563eb; color: #ffffff; }
-main .text-lime-300 { color: #2563eb; }
-main .hover\:bg-lime-200:hover { background-color: #1d4ed8; }

@@ -345,7 +345,7 @@ export default function Home() {
 
               <p className="mt-3 text-sm leading-7 text-slate-400">
                 Registre pontos de rede, patch panels, switches,
-                portas e categorias de cabos.
+                portas e cabeamento CAT 5e.
               </p>
             </div>
 

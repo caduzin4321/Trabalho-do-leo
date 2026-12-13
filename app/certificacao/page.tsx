@@ -6,7 +6,6 @@ import type { TesteCertificacao, PontoRede, CategoriaCabo } from "@/lib/types";
 import { validarTeste, LIMITES_POR_CATEGORIA } from "@/lib/certLimits";
 import { Input, Select, Button, Card, Label, Badge } from "@/components/ui";
 
-const CATEGORIAS: CategoriaCabo[] = ["Cat5e"];
 
 export default function CertificacaoPage() {
   const [pontos, setPontos] = useState<PontoRede[]>([]);
@@ -38,7 +37,7 @@ export default function CertificacaoPage() {
     setForm({
       ...form,
       pontoRedeId: pontoId,
-      categoriaCabo: ponto?.categoriaCabo ?? form.categoriaCabo,
+      categoriaCabo: "Cat5e",
       comprimentoMedidoM: ponto
         ? String(ponto.comprimentoMetros)
         : form.comprimentoMedidoM,
@@ -70,6 +69,10 @@ export default function CertificacaoPage() {
     e.preventDefault();
     if (!form.pontoRedeId) {
       alert("Selecione o ponto de rede testado.");
+      return;
+    }
+    if (pontosRedeStore.get(form.pontoRedeId)?.categoriaCabo !== "Cat5e") {
+      alert("Selecione um ponto cadastrado como CAT 5e. Confira os registros antigos antes de testar.");
       return;
     }
     const resultado = validarTeste({
@@ -143,8 +146,8 @@ export default function CertificacaoPage() {
                 </Select>
               </div>
               <div>
-                <Label>Categoria do cabo</Label>
-                <Input value="Cat 5e" readOnly />
+                <Label>Padrão de cabeamento</Label>
+            <p className="rounded-md bg-white/5 px-3 py-2 text-sm text-white">CAT 5e</p>
               </div>
               <div className="rounded-md bg-white/5 p-3 text-xs text-slate-400">
                 Limites para {form.categoriaCabo}: comprimento ≤{" "}

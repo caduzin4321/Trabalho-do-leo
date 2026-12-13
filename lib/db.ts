@@ -18,6 +18,7 @@ export const CHAVES_PERMITIDAS = [
   "inv:switches",
   "inv:testes",
   "inv:maquinas",
+  "inv:manutencao",
 ];
 
 export interface UsuarioDb {

@@ -9,10 +9,12 @@ import { pontosRedeStore, patchPanelsStore, switchesStore } from "@/lib/storage"
 import type { PontoRede, PatchPanel, SwitchEquip } from "@/lib/types";
 
 const MODULOS = [
+  { href: "/manutencao", titulo: "Manutenção", desc: "Registre ocorrências e acompanhe soluções." },
+  { href: "/relatorios", titulo: "Relatórios", desc: "Consulte e exporte os registros da infraestrutura." },
   {
     href: "/inventario",
     titulo: "Inventário de Cabeamento",
-    desc: "Ponto de rede → patch panel/porta → porta de switch → categoria do cabo.",
+    desc: "Ponto de rede → patch panel/porta → porta de switch → cabeamento CAT 5e.",
   },
   {
     href: "/etiquetas",
@@ -133,28 +135,28 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-transparent px-5 py-16">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-10 flex items-center justify-between">
+      <div className="mx-auto max-w-4xl">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-slate-900">Bem-vindo, {sessao.nomeUsuario}</h1>
-            <p className="text-slate-500">Escolha um módulo para começar.</p>
+            <h1 className="text-3xl font-bold text-white">Bem-vindo, {sessao.nomeUsuario}</h1>
+            <p className="text-slate-200">Escolha um módulo para começar.</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {sessao.isAdmin && (
               <Link href="/register">
-                <button className="rounded-md bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50">
+                <button className="rounded-md bg-white/10 px-4 py-2 text-sm font-medium text-white hover:bg-white/20">
                   Criar Conta
                 </button>
               </Link>
             )}
             <Link href="/usuarios">
-              <button className="rounded-md bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50">
+              <button className="rounded-md bg-white/10 px-4 py-2 text-sm font-medium text-white hover:bg-white/20">
                 Ver Usuários
               </button>
             </Link>
             <button
               onClick={sair}
-              className="rounded-md bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50"
+              className="rounded-md bg-white/10 px-4 py-2 text-sm font-medium text-white hover:bg-white/20"
             >
               Sair
             </button>
@@ -164,29 +166,37 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {MODULOS.map((m) => (
             <Link key={m.href} href={m.href}>
-              <div className="h-full rounded-lg border border-slate-200 bg-white shadow-sm p-5 transition hover:border-blue-300">
-                <h2 className="mb-2 font-semibold text-slate-900">{m.titulo}</h2>
-                <p className="text-sm text-slate-500">{m.desc}</p>
+              <div className="h-full rounded-lg border border-white/10 bg-[#111D2A] p-5 transition hover:border-blue-400/40">
+                <h2 className="mb-2 font-semibold text-white">{m.titulo}</h2>
+                <p className="text-sm text-slate-400">{m.desc}</p>
               </div>
             </Link>
           ))}
         </div>
 
-        {/* ---------- Seção de Salas ---------- */}
+        <section className="mt-8 rounded-lg border border-white/10 bg-[#111D2A] p-5">
+          <h2 className="font-semibold text-white">Ocupação de portas · CAT 5e</h2>
+          <p className="mb-4 text-sm text-slate-400">Portas de patch panel com pontos documentados</p>
+          {patchPanels.length === 0 && <p className="text-sm text-slate-400">Nenhum patch panel cadastrado.</p>}
+          {patchPanels.map(pp => {
+            const usadas = new Set(pontos.filter(p => p.patchPanelId === pp.id && p.portaPatchPanel > 0 && p.portaPatchPanel <= pp.totalPortas).map(p => p.portaPatchPanel)).size;
+            return <div key={pp.id} className="mb-3"><div className="flex justify-between gap-2 text-sm text-slate-200"><span>{pp.codigo}</span><span>{usadas}/{pp.totalPortas}</span></div><progress className="h-2 w-full accent-lime-300" max={Math.max(1, pp.totalPortas)} value={usadas} /></div>;
+          })}
+        </section>
         {/* ---------- Seção de Salas ---------- */}
         <div id="salas" className="mt-12 scroll-mt-6">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-xl font-bold text-slate-900">Minhas Salas ({salas.length})</h2>
+            <h2 className="text-xl font-bold text-white">Minhas Salas ({salas.length})</h2>
             <button
               onClick={abrirModalNova}
-              className="flex items-center gap-1 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+              className="flex items-center gap-1 rounded-md bg-lime-300 px-4 py-2 text-sm font-bold text-[#101810] hover:bg-lime-200"
             >
               <span className="text-lg leading-none">+</span> Adicionar Sala
             </button>
           </div>
 
           {salas.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-white/30 p-6 text-center text-slate-500">
+            <div className="rounded-lg border border-dashed border-white/30 p-6 text-center text-slate-200">
               Nenhuma sala cadastrada ainda. Clique em &quot;Adicionar Sala&quot; para começar.
             </div>
           ) : (
@@ -197,7 +207,7 @@ export default function DashboardPage() {
                   <div
                     key={s.id}
                     onClick={() => setSalaSelecionadaId(s.id)}
-                    className="group relative cursor-pointer rounded-lg border border-slate-200 bg-white shadow-sm px-4 py-3 transition hover:-translate-y-0.5 hover:border-blue-300"
+                    className="group relative cursor-pointer rounded-lg border border-white/10 bg-[#111D2A] px-4 py-3 transition hover:-translate-y-0.5 hover:border-blue-400/40"
                   >
                     <button
                       onClick={(e) => {
@@ -210,9 +220,9 @@ export default function DashboardPage() {
                       <IconeLixeira className="h-4 w-4" />
                     </button>
 
-                    <h3 className="truncate pr-6 text-sm font-semibold text-slate-900">{s.nome}</h3>
-                    <p className="truncate text-xs text-slate-500">{s.bloco || "—"}</p>
-                    <p className="mt-2 text-xs text-slate-500">
+                    <h3 className="truncate pr-6 text-sm font-semibold text-white">{s.nome}</h3>
+                    <p className="truncate text-xs text-slate-400">{s.bloco || "—"}</p>
+                    <p className="mt-2 text-xs text-slate-400">
                       {d.pontos.length} pontos · {d.pp.length} PP · {d.sw.length} SW
                     </p>
                   </div>
@@ -232,19 +242,19 @@ export default function DashboardPage() {
             onClick={() => setSalaSelecionadaId(null)}
           >
             <div
-              className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white shadow-sm p-6 shadow-xl"
+              className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-xl bg-[#111D2A] p-6 shadow-xl"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="mb-4 flex items-start justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900">{salaSelecionada.nome}</h2>
+                  <h2 className="text-lg font-bold text-white">{salaSelecionada.nome}</h2>
                   {salaSelecionada.bloco && (
-                    <p className="text-sm text-slate-500">{salaSelecionada.bloco}</p>
+                    <p className="text-sm text-slate-400">{salaSelecionada.bloco}</p>
                   )}
                   {salaSelecionada.descricao && (
                     <p className="mt-1 text-sm text-slate-300">{salaSelecionada.descricao}</p>
                   )}
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-400">
                     Criada em {new Date(salaSelecionada.criadoEm).toLocaleDateString("pt-BR")}
                   </p>
                 </div>
@@ -252,13 +262,13 @@ export default function DashboardPage() {
                   <button
                     onClick={() => removerSala(salaSelecionada.id, salaSelecionada.nome)}
                     title="Remover sala"
-                    className="rounded p-1.5 text-slate-500 transition-colors hover:bg-red-500/10 hover:text-red-400"
+                    className="rounded p-1.5 text-slate-400 transition-colors hover:bg-red-500/10 hover:text-red-400"
                   >
                     <IconeLixeira className="h-5 w-5" />
                   </button>
                   <button
                     onClick={() => setSalaSelecionadaId(null)}
-                    className="px-1 text-2xl leading-none text-slate-500 hover:text-slate-500"
+                    className="px-1 text-2xl leading-none text-slate-400 hover:text-slate-200"
                     aria-label="Fechar"
                   >
                     ×
@@ -268,30 +278,30 @@ export default function DashboardPage() {
 
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-md bg-white/5 py-2">
-                  <p className="text-lg font-bold text-slate-900">{d.pontos.length}</p>
-                  <p className="text-xs text-slate-500">Pontos</p>
+                  <p className="text-lg font-bold text-white">{d.pontos.length}</p>
+                  <p className="text-xs text-slate-400">Pontos</p>
                 </div>
                 <div className="rounded-md bg-white/5 py-2">
-                  <p className="text-lg font-bold text-slate-900">{d.pp.length}</p>
-                  <p className="text-xs text-slate-500">Patch Panels</p>
+                  <p className="text-lg font-bold text-white">{d.pp.length}</p>
+                  <p className="text-xs text-slate-400">Patch Panels</p>
                 </div>
                 <div className="rounded-md bg-white/5 py-2">
-                  <p className="text-lg font-bold text-slate-900">{d.sw.length}</p>
-                  <p className="text-xs text-slate-500">Switches</p>
+                  <p className="text-lg font-bold text-white">{d.sw.length}</p>
+                  <p className="text-xs text-slate-400">Switches</p>
                 </div>
               </div>
 
               <div className="mt-5">
-                <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
                   Pontos de Rede
                 </h4>
                 {d.pontos.length === 0 ? (
-                  <p className="text-sm text-slate-500">Nenhum ponto nesta sala.</p>
+                  <p className="text-sm text-slate-400">Nenhum ponto nesta sala.</p>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-white/10 text-slate-500">
+                        <tr className="border-b border-white/10 text-slate-400">
                           <th className="py-1 pr-2">Código</th>
                           <th className="py-1 pr-2">Patch Panel</th>
                           <th className="py-1 pr-2">Switch</th>
@@ -304,7 +314,7 @@ export default function DashboardPage() {
                           const sw = switches.find((x) => x.id === p.switchId);
                           return (
                             <tr key={p.id} className="border-b border-white/10">
-                              <td className="py-1 pr-2 font-medium text-slate-900">{p.codigo}</td>
+                              <td className="py-1 pr-2 font-medium text-white">{p.codigo}</td>
                               <td className="py-1 pr-2">{pp ? `${pp.codigo} / ${p.portaPatchPanel}` : "—"}</td>
                               <td className="py-1 pr-2">{sw ? `${sw.codigo} / ${p.portaSwitch}` : "—"}</td>
                               <td className="py-1 pr-2">{p.categoriaCabo}</td>
@@ -318,13 +328,13 @@ export default function DashboardPage() {
               </div>
 
               <div className="mt-4">
-                <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
                   Patch Panels
                 </h4>
                 {d.pp.length === 0 ? (
-                  <p className="text-sm text-slate-500">Nenhum patch panel nesta sala.</p>
+                  <p className="text-sm text-slate-400">Nenhum patch panel nesta sala.</p>
                 ) : (
-                  <ul className="space-y-1 text-sm text-slate-500">
+                  <ul className="space-y-1 text-sm text-slate-200">
                     {d.pp.map((p) => (
                       <li key={p.id}>
                         <span className="font-medium">{p.codigo}</span> — {p.totalPortas} portas
@@ -335,13 +345,13 @@ export default function DashboardPage() {
               </div>
 
               <div className="mt-4">
-                <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
                   Switches
                 </h4>
                 {d.sw.length === 0 ? (
-                  <p className="text-sm text-slate-500">Nenhum switch nesta sala.</p>
+                  <p className="text-sm text-slate-400">Nenhum switch nesta sala.</p>
                 ) : (
-                  <ul className="space-y-1 text-sm text-slate-500">
+                  <ul className="space-y-1 text-sm text-slate-200">
                     {d.sw.map((w) => (
                       <li key={w.id}>
                         <span className="font-medium">{w.codigo}</span>
@@ -370,14 +380,14 @@ export default function DashboardPage() {
           onClick={() => setModalNovaAberto(false)}
         >
           <div
-            className="w-full max-w-md rounded-xl bg-white shadow-sm p-6 shadow-xl"
+            className="w-full max-w-md rounded-xl bg-[#111D2A] p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-slate-900">Nova Sala</h2>
+              <h2 className="text-lg font-bold text-white">Nova Sala</h2>
               <button
                 onClick={() => setModalNovaAberto(false)}
-                className="text-2xl leading-none text-slate-500 hover:text-slate-500"
+                className="text-2xl leading-none text-slate-400 hover:text-slate-200"
                 aria-label="Fechar"
               >
                 ×
@@ -394,9 +404,9 @@ export default function DashboardPage() {
                   value={form.nome}
                   onChange={(e) => setForm({ ...form, nome: e.target.value })}
                   placeholder="ex: Sala 101"
-                  className="w-full rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder-slate-500 bg-[#0C141F] focus:outline-none focus:ring-2 focus:ring-lime-300/60"
+                  className="w-full rounded-md border border-white/10 px-3 py-2 text-sm text-white placeholder-slate-500 bg-[#0C141F] focus:outline-none focus:ring-2 focus:ring-lime-300/60"
                 />
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-slate-400">
                   Use o mesmo nome no campo &quot;Local&quot; do inventário para os equipamentos aparecerem aqui.
                 </p>
               </div>
@@ -409,7 +419,7 @@ export default function DashboardPage() {
                   value={form.bloco}
                   onChange={(e) => setForm({ ...form, bloco: e.target.value })}
                   placeholder="ex: Bloco A - 1º andar"
-                  className="w-full rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder-slate-500 bg-[#0C141F] focus:outline-none focus:ring-2 focus:ring-lime-300/60"
+                  className="w-full rounded-md border border-white/10 px-3 py-2 text-sm text-white placeholder-slate-500 bg-[#0C141F] focus:outline-none focus:ring-2 focus:ring-lime-300/60"
                 />
               </div>
 
@@ -422,7 +432,7 @@ export default function DashboardPage() {
                   value={form.descricao}
                   onChange={(e) => setForm({ ...form, descricao: e.target.value })}
                   placeholder="ex: Laboratório de informática"
-                  className="w-full rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder-slate-500 bg-[#0C141F] focus:outline-none focus:ring-2 focus:ring-lime-300/60"
+                  className="w-full rounded-md border border-white/10 px-3 py-2 text-sm text-white placeholder-slate-500 bg-[#0C141F] focus:outline-none focus:ring-2 focus:ring-lime-300/60"
                 />
               </div>
 
@@ -432,13 +442,13 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => setModalNovaAberto(false)}
-                  className="rounded-md bg-white/5 px-4 py-2 text-sm font-medium text-slate-900 hover:bg-white/20"
+                  className="rounded-md bg-white/5 px-4 py-2 text-sm font-medium text-white hover:bg-white/20"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+                  className="rounded-md bg-lime-300 px-4 py-2 text-sm font-bold text-[#101810] hover:bg-lime-200"
                 >
                   Criar Sala
                 </button>

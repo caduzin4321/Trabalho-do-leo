@@ -28,7 +28,6 @@ const TIPOS_MAQUINA: TipoMaquina[] = [
   "Outro",
 ];
 
-const CATEGORIAS: CategoriaCabo[] = ["Cat5e"];
 
 export default function SalaPage() {
   const params = useParams();
@@ -411,8 +410,8 @@ function CabeamentoTab({ sala }: { sala: SalaSlug }) {
             />
           </div>
           <div>
-            <Label>Categoria do Cabo</Label>
-            <Input value="Cat 5e" readOnly />
+            <Label>Padrão de cabeamento</Label>
+            <p className="rounded-md bg-white/5 px-3 py-2 text-sm text-white">CAT 5e</p>
           </div>
           <div>
             <Label>Comprimento (metros)</Label>

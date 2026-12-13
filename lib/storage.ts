@@ -18,11 +18,7 @@ function readAll<T>(key: string): T[] {
   const raw = window.localStorage.getItem(key);
   if (!raw) return [];
   try {
-    const parsed = JSON.parse(raw) as T[];
-    if (key === KEYS.pontosRede || key === KEYS.testes) {
-      return parsed.map((item) => ({ ...item, categoriaCabo: "Cat5e" })) as T[];
-    }
-    return parsed;
+    return JSON.parse(raw) as T[];
   } catch {
     return [];
   }
