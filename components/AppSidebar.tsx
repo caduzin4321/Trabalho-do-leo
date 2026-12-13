@@ -25,6 +25,8 @@ const MENU = [
       { nome: "Gerador de etiquetas", href: "/etiquetas", icone: "▤" },
       { nome: "Testes de certificação", href: "/certificacao", icone: "✓" },
       { nome: "Manutenção", href: "/manutencao", icone: "⚒" },
+      { nome: "Cabeamento", href: "/cabeamento", icone: "↔" },
+      { nome: "Locais", href: "/locais", icone: "▦" },
       { nome: "Relatórios", href: "/relatorios", icone: "▤" },
     ],
   },
@@ -80,6 +82,7 @@ export default function AppSidebar({
   }
 
   const menuAdmin = [
+    { nome: "Histórico", href: "/historico", icone: "◷" },
     { nome: "Usuários", href: "/usuarios", icone: "♙" },
     { nome: "Permissões", href: "/permissoes", icone: "★" },
     { nome: "Criar conta", href: "/register", icone: "+" },

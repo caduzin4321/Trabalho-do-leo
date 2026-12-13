@@ -7,6 +7,7 @@ import {
   gravar,
   identificar,
   lerTudo,
+  registrarHistorico,
   type UsuarioDb,
 } from "@/lib/db";
 
@@ -74,7 +75,10 @@ export async function PUT(req: Request) {
       });
     }
 
+    if (chave === "inv:maquinas" && !usuario?.isAdmin) return NextResponse.json({error: "Somente administradores."}, {status:403});
+    const anterior = chave !== CHAVE_USUARIOS ? (await lerTudo())[chave] : undefined;
     await gravar(chave, paraGravar);
+    if (chave !== CHAVE_USUARIOS && usuario) await registrarHistorico(chave, anterior, paraGravar, usuario.nomeUsuario);
     return NextResponse.json({ ok: true });
   } catch (e) {
     console.error("PUT /api/db", e);

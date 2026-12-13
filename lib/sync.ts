@@ -19,6 +19,7 @@ export const CHAVES_SINCRONIZADAS = [
   "inv:testes",
   "inv:maquinas",
   "inv:manutencao",
+  "inv:cabos",
 ];
 
 let ativo: boolean | null = null; // null = ainda não sabemos

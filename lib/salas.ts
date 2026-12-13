@@ -83,6 +83,9 @@ export const salasStore = {
     return nova;
   },
 
+  atualizar(id: string, dados: Pick<Sala, "nome" | "bloco" | "descricao">) {
+    writeAll(readAll().map(s => s.id === id ? {...s, ...dados, desc: dados.descricao} : s));
+  },
   remover(id: string) {
     const items = readAll().filter((s) => s.id !== id);
     writeAll(items);

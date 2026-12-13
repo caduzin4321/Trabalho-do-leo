@@ -19,6 +19,7 @@ export const CHAVES_PERMITIDAS = [
   "inv:testes",
   "inv:maquinas",
   "inv:manutencao",
+  "inv:cabos",
 ];
 
 export interface UsuarioDb {
@@ -185,4 +186,23 @@ export async function salvarToken(email: string, tokenHash: string, expiraEm: Da
 export async function apagarRecuperacao(email: string): Promise<void> {
   const sql = cliente();
   await sql`DELETE FROM recuperacao_senha WHERE email = ${email}`;
+}
+
+export async function registrarHistorico(chave: string, anterior: unknown, novo: unknown, autor: string) {
+  const sql = cliente();
+  await sql`CREATE TABLE IF NOT EXISTS nexo_historico (id TEXT PRIMARY KEY, chave TEXT NOT NULL, autor TEXT NOT NULL, acao TEXT NOT NULL, registro TEXT NOT NULL, data TIMESTAMPTZ DEFAULT now())`;
+  const a = new Map((Array.isArray(anterior) ? anterior : []).map(x => [String(x.id), x]));
+  const b = new Map((Array.isArray(novo) ? novo : []).map(x => [String(x.id), x]));
+  for (const id of new Set([...a.keys(), ...b.keys()])) {
+    const antes = a.get(id), depois = b.get(id);
+    if (JSON.stringify(antes) === JSON.stringify(depois)) continue;
+    const acao = !antes ? "criar" : !depois ? "excluir" : "editar";
+    const item = depois ?? antes;
+    await sql`INSERT INTO nexo_historico (id,chave,autor,acao,registro) VALUES (${crypto.randomUUID()},${chave},${autor},${acao},${String(item.codigo ?? item.nome ?? item.alvo ?? id)})`;
+  }
+}
+export async function listarHistorico() {
+  const sql = cliente();
+  await sql`CREATE TABLE IF NOT EXISTS nexo_historico (id TEXT PRIMARY KEY, chave TEXT NOT NULL, autor TEXT NOT NULL, acao TEXT NOT NULL, registro TEXT NOT NULL, data TIMESTAMPTZ DEFAULT now())`;
+  return sql`SELECT * FROM nexo_historico ORDER BY data DESC LIMIT 500`;
 }
