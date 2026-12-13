@@ -5,8 +5,9 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { usuariosStore, sessaoStore } from "@/lib/users";
-import { statusRemoto, loginRemoto, aplicarDados, cadastrarRemoto } from "@/lib/sync";
+import { statusRemoto, loginRemoto, aplicarDados } from "@/lib/sync";
 import type { Usuario } from "@/lib/users";
+import CadastroVerificado from "@/components/CadastroVerificado";
 import ApresentacaoCarousel from "@/components/ApresentacaoCarousel";
 
 const inputClasse =
@@ -31,12 +32,6 @@ export default function Home() {
   const [usuario, setUsuario] = useState("");
   const [senha, setSenha] = useState("");
   const [erroLogin, setErroLogin] = useState("");
-
-  // Dados do cadastro
-  const [regUsuario, setRegUsuario] = useState("");
-  const [regSenha, setRegSenha] = useState("");
-  const [regConfirmar, setRegConfirmar] = useState("");
-  const [erroReg, setErroReg] = useState("");
 
   useEffect(() => {
     setExistemUsuarios(usuariosStore.list().length > 0);
@@ -74,19 +69,16 @@ export default function Home() {
   function abrirLogin() {
     setAtivo(false);
     setErroLogin("");
-    setErroReg("");
     setModalAberto(true);
   }
 
   function fecharModal() {
     setModalAberto(false);
     setErroLogin("");
-    setErroReg("");
   }
 
   function trocar(paraCadastro: boolean) {
     setErroLogin("");
-    setErroReg("");
     setAtivo(paraCadastro);
   }
 
@@ -116,34 +108,6 @@ export default function Home() {
     }
 
     sessaoStore.set(encontrado);
-    router.push("/dashboard");
-  }
-
-  // Cadastro original do projeto
-  async function handleCadastro(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    if (!regUsuario || !regSenha) {
-      setErroReg("Preencha usuário e senha.");
-      return;
-    }
-
-    if (regSenha !== regConfirmar) {
-      setErroReg("As senhas não coincidem.");
-      return;
-    }
-
-    const status = await statusRemoto();
-    let novo: Usuario;
-    if (status.ativo) {
-      const resultado = await cadastrarRemoto(regUsuario, regSenha);
-      if (!resultado.ok) { setErroReg(resultado.erro); return; }
-      novo = resultado.usuario as Usuario;
-    } else {
-      if (usuariosStore.existe(regUsuario)) { setErroReg("Esse nome de usuário já existe."); return; }
-      novo = usuariosStore.criar(regUsuario, regSenha);
-    }
-    sessaoStore.set(novo);
     router.push("/dashboard");
   }
 
@@ -499,7 +463,7 @@ export default function Home() {
 
       {modalAberto && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/80 px-4 py-8 backdrop-blur-md"
+          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/80 px-4 py-8 "
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
               fecharModal();
@@ -517,7 +481,7 @@ export default function Home() {
             role="dialog"
             aria-modal="true"
             aria-label="Entrar ou criar conta"
-            className="relative my-auto min-h-[520px] w-[768px] max-w-full overflow-hidden rounded-[30px] bg-white shadow-[0_5px_15px_rgba(0,0,0,0.35)]"
+            className="relative my-auto min-h-[580px] w-[768px] max-w-full overflow-hidden rounded-[30px] bg-white shadow-[0_5px_15px_rgba(0,0,0,0.35)]"
           >
             {/* Botão fechar */}
             <button
@@ -531,66 +495,19 @@ export default function Home() {
 
             {/* ---------- Criar conta ---------- */}
             <div
-              className={`absolute left-0 top-0 h-full w-full transition-all duration-[600ms] ease-in-out md:w-1/2 ${
+              className={`absolute left-0 top-0 h-full w-full transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none md:w-1/2 ${
                 ativo
-                  ? "z-[5] opacity-100 md:translate-x-full md:animate-[move_0.6s]"
-                  : "z-[1] opacity-0 max-md:hidden"
+                  ? "z-[5] opacity-100 md:translate-x-full"
+                  : "z-[1] opacity-0 pointer-events-none invisible"
               }`}
             >
-              <form
-                onSubmit={handleCadastro}
-                className="flex h-full flex-col items-center justify-center bg-white px-10"
-              >
-                <h1 className="mb-4 text-3xl font-bold text-gray-900">Criar Conta</h1>
-                <span className="mb-2 text-xs text-gray-500">
-                  {existemUsuarios ? "Cadastre um novo usuário" : "Crie a conta do administrador"}
-                </span>
-
-                <input
-                  type="text"
-                  placeholder="Usuário"
-                  required
-                  value={regUsuario}
-                  onChange={(e) => setRegUsuario(e.target.value)}
-                  className={inputClasse}
-                />
-                <input
-                  type="password"
-                  placeholder="Senha"
-                  required
-                  value={regSenha}
-                  onChange={(e) => setRegSenha(e.target.value)}
-                  className={inputClasse}
-                />
-                <input
-                  type="password"
-                  placeholder="Confirmar senha"
-                  required
-                  value={regConfirmar}
-                  onChange={(e) => setRegConfirmar(e.target.value)}
-                  className={inputClasse}
-                />
-
-                {erroReg && <p className="mt-1 text-center text-sm text-red-500">{erroReg}</p>}
-
-                <button type="submit" className={botaoClasse}>
-                  Criar conta
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => trocar(false)}
-                  className="mt-4 text-sm text-gray-600 hover:underline md:hidden"
-                >
-                  Já tenho conta
-                </button>
-              </form>
+              <div className="flex h-full items-center justify-center overflow-y-auto bg-white px-6 py-10"><CadastroVerificado voltar={()=>trocar(false)} /></div>
             </div>
 
             {/* ---------- Entrar ---------- */}
             <div
-              className={`absolute left-0 top-0 z-[2] h-full w-full transition-all duration-[600ms] ease-in-out md:w-1/2 ${
-                ativo ? "md:translate-x-full max-md:hidden" : ""
+              className={`absolute left-0 top-0 z-[2] h-full w-full transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none md:w-1/2 ${
+                ativo ? "md:translate-x-full opacity-0 pointer-events-none invisible" : ""
               }`}
             >
               <form
@@ -645,18 +562,18 @@ export default function Home() {
 
             {/* ---------- Painel que desliza (só no computador/tablet) ---------- */}
             <div
-              className={`absolute left-1/2 top-0 z-[1000] hidden h-full w-1/2 overflow-hidden transition-all duration-[600ms] ease-in-out md:block ${
+              className={`absolute left-1/2 top-0 z-[1000] hidden h-full w-1/2 overflow-hidden transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none md:block ${
                 ativo ? "-translate-x-full rounded-[0_150px_100px_0]" : "rounded-[150px_0_0_100px]"
               }`}
             >
               <div
-                className={`relative -left-full h-full w-[200%] bg-gradient-to-r from-gray-700 to-black text-white transition-all duration-[600ms] ease-in-out ${
+                className={`relative -left-full h-full w-[200%] bg-gradient-to-r from-gray-700 to-black text-white transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none ${
                   ativo ? "translate-x-1/2" : "translate-x-0"
                 }`}
               >
                 {/* Painel esquerdo: aparece em "Criar conta" */}
                 <div
-                  className={`absolute top-0 flex h-full w-1/2 flex-col items-center justify-center px-8 text-center transition-all duration-[600ms] ease-in-out ${
+                  className={`absolute top-0 flex h-full w-1/2 flex-col items-center justify-center px-8 text-center transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none ${
                     ativo ? "translate-x-0" : "-translate-x-[200%]"
                   }`}
                 >
@@ -671,7 +588,7 @@ export default function Home() {
 
                 {/* Painel direito: aparece em "Entrar" */}
                 <div
-                  className={`absolute right-0 top-0 flex h-full w-1/2 flex-col items-center justify-center px-8 text-center transition-all duration-[600ms] ease-in-out ${
+                  className={`absolute right-0 top-0 flex h-full w-1/2 flex-col items-center justify-center px-8 text-center transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none ${
                     ativo ? "translate-x-[200%]" : "translate-x-0"
                   }`}
                 >

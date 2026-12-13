@@ -1,5 +1,7 @@
+import { neon } from "@neondatabase/serverless";
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
-import { CHAVE_USUARIOS, dbAtivo, garantirTabela, gravar, listarUsuarios, type UsuarioDb } from "@/lib/db";
+import { CHAVE_USUARIOS, dbAtivo, garantirTabela, listarUsuarios, type UsuarioDb } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -8,7 +10,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export async function POST(req: Request) {
   if (!dbAtivo()) return NextResponse.json({ error: "Banco não configurado." }, { status: 503 });
   try {
-    const body = await req.json() as { nomeUsuario?: string; senha?: string; email?: string };
+    const body = await req.json() as { nomeUsuario?: string; senha?: string; email?: string; token?: string };
     const nomeUsuario = (body.nomeUsuario ?? "").trim();
     const senha = body.senha ?? "";
     const email = (body.email ?? "").trim().toLowerCase();
@@ -16,7 +18,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "O usuário deve ter de 2 a 40 caracteres." }, { status: 400 });
     if (senha.length < 6)
       return NextResponse.json({ error: "A senha precisa ter pelo menos 6 caracteres." }, { status: 400 });
-    if (email && !EMAIL_RE.test(email))
+    if (!EMAIL_RE.test(email) || typeof body.token !== "string")
       return NextResponse.json({ error: "Digite um e-mail válido." }, { status: 400 });
 
     await garantirTabela();
@@ -28,9 +30,12 @@ export async function POST(req: Request) {
 
     const novo: UsuarioDb = {
       id: crypto.randomUUID(), nomeUsuario, senha, email: email || undefined,
-      criadoEm: new Date().toISOString(), isAdmin: usuarios.length === 0,
+      criadoEm: new Date().toISOString(), isAdmin: false,
     };
-    await gravar(CHAVE_USUARIOS, [...usuarios, novo]);
+    const sql = neon(process.env.DATABASE_URL!);
+    const tokenHash = createHash("sha256").update(body.token).digest("hex");
+    const rows = await sql`WITH verificado AS (DELETE FROM nexo_cadastro_email WHERE email=${email} AND token_hash=${tokenHash} AND expira_em>now() RETURNING email) INSERT INTO kv_store(chave,valor) SELECT ${CHAVE_USUARIOS}, ${JSON.stringify([novo])}::jsonb FROM verificado ON CONFLICT(chave) DO UPDATE SET valor=kv_store.valor || excluded.valor, atualizado_em=now() WHERE NOT EXISTS (SELECT 1 FROM jsonb_array_elements(kv_store.valor) u WHERE lower(u->>'nomeUsuario')=lower(${nomeUsuario}) OR lower(u->>'email')=${email}) RETURNING chave`;
+    if (!rows.length) return NextResponse.json({error:"Verificação expirada ou conta já existente. Reinicie o cadastro."},{status:400});
     return NextResponse.json({ ok: true, usuario: novo });
   } catch (e) {
     console.error("POST /api/db/cadastro", e);
