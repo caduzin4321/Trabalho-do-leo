@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Busca from "./Busca";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { sessaoStore, type Sessao } from "@/lib/users";
@@ -16,6 +17,10 @@ const MENU = [
   {
     titulo: "Gerenciamento",
     itens: [
+      { nome: "Pontos de rede", href: "/equipamentos/pontos", icone: "⌘" },
+      { nome: "Patch panels", href: "/equipamentos/patch", icone: "▤" },
+      { nome: "Switches", href: "/equipamentos/switches", icone: "⇄" },
+      { nome: "Dispositivos", href: "/equipamentos/dispositivos", icone: "▣" },
       { nome: "Inventário de cabeamento", href: "/inventario", icone: "⌘" },
       { nome: "Gerador de etiquetas", href: "/etiquetas", icone: "▤" },
       { nome: "Testes de certificação", href: "/certificacao", icone: "✓" },
@@ -49,6 +54,7 @@ export default function AppSidebar({
 
   useEffect(() => {
     setMobileAberto(false);
+    setSessao(sessaoStore.get());
   }, [pathname]);
 
   function alternarSidebar() {
@@ -74,12 +80,12 @@ export default function AppSidebar({
   }
 
   const menuAdmin = [
+    { nome: "Usuários", href: "/usuarios", icone: "♙" },
     { nome: "Permissões", href: "/permissoes", icone: "★" },
     { nome: "Criar conta", href: "/register", icone: "+" },
   ];
 
   const menuUsuario = [
-    { nome: "Usuários", href: "/usuarios", icone: "♙" },
     { nome: "Configurações", href: "/configuracoes", icone: "⚙" },
   ];
 
@@ -187,6 +193,7 @@ export default function AppSidebar({
 
         {/* Navegação */}
         <nav className="flex-1 space-y-7 overflow-y-auto p-3">
+          <Busca admin={sessao.isAdmin} />
           {MENU.map((grupo) => (
             <section key={grupo.titulo}>
               {!recolhida && (
@@ -254,7 +261,7 @@ export default function AppSidebar({
           recolhida ? "lg:ml-20" : "lg:ml-72"
         }`}
       >
-        {children}
+        {!sessao.isAdmin && ["/usuarios", "/permissoes", "/register"].includes(pathname) ? <div className="p-16 text-white">Acesso reservado a administradores.</div> : children}
       </main>
     </div>
   );

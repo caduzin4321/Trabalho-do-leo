@@ -52,6 +52,8 @@ export type TipoMaquina =
   | "Notebook"
   | "Servidor"
   | "Impressora"
+  | "Access Point"
+  | "Roteador"
   | "Outro";
 
 export interface Maquina {

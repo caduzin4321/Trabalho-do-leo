@@ -16,7 +16,7 @@ const geistMono = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "Nexo | Gerenciamento de Rede",
+  title: "Nexo",
   description:
     "Sistema para gerenciamento de salas, inventário, usuários e equipamentos da rede escolar.",
 };

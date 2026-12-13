@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import DispositivosConfig from "@/components/DispositivosConfig";
 import Link from "next/link";
 import { sessaoStore, usuariosStore, type Sessao } from "@/lib/users";
 import { atualizarConta } from "@/lib/conta";
@@ -310,6 +311,7 @@ export default function ConfiguracoesPage() {
           </div>
         </section>
 
+        {sessao.isAdmin && <DispositivosConfig />}
         {/* Sobre */}
         <section className="rounded-xl border border-white/10 bg-[#111D2A] p-6">
           <h2 className="mb-3 text-xl font-semibold text-white">Sobre o sistema</h2>
