@@ -11,7 +11,9 @@
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",
     "bcryptjs": "^3.0.3",
-    "next": "15.5.7",
+    "geist": "^1.10.0",
+    "lucide-react": "^0.468.0",
+    "next": "^15.5.18",
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "resend": "^6.34.1"

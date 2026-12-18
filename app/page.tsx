@@ -1,8 +1,19 @@
-
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import {
+  Cable,
+  School,
+  ClipboardCheck,
+  Tags,
+  Users,
+  Wrench,
+  LogIn,
+  CirclePlay,
+  X,
+  Menu,
+} from "lucide-react";
 import Link from "next/link";
 import { usuariosStore, sessaoStore } from "@/lib/users";
 import { statusRemoto, loginRemoto, aplicarDados } from "@/lib/sync";
@@ -22,7 +33,6 @@ const botaoPainelClasse =
 export default function Home() {
   const router = useRouter();
 
-  const [pronto, setPronto] = useState(false);
   const [existemUsuarios, setExistemUsuarios] = useState(false);
 
   const [modalAberto, setModalAberto] = useState(false);
@@ -35,7 +45,7 @@ export default function Home() {
 
   useEffect(() => {
     setExistemUsuarios(usuariosStore.list().length > 0);
-    setPronto(true);
+
     // Com o banco permanente ligado, "existem usuários" também vale para
     // quem abre o site num navegador novo (sem dados locais).
     void statusRemoto().then((s) => {
@@ -111,356 +121,156 @@ export default function Home() {
     router.push("/dashboard");
   }
 
-  if (!pronto) {
-    return (
-      <main className="min-h-screen bg-[#080D14]" />
-    );
+  const [tour, setTour] = useState(false);
+  const [menu, setMenu] = useState(false);
+  function cadastro() {
+    abrirLogin();
+    setAtivo(true);
   }
-
+  const recursos = [
+    [
+      Cable,
+      "Cabeamento",
+      "Identifique pontos de rede e confira as portas de cada switch e patch panel.",
+    ],
+    [
+      School,
+      "Salas e equipamentos",
+      "Localize os equipamentos de cada sala e organize os ambientes por bloco.",
+    ],
+    [
+      ClipboardCheck,
+      "Certificação",
+      "Registre testes e consulte os resultados de cada conexão.",
+    ],
+    [
+      Tags,
+      "Etiquetas",
+      "Gere etiquetas para identificar cabos e pontos de rede.",
+    ],
+    [
+      Users,
+      "Usuários",
+      "Defina quem pode consultar e alterar os dados da escola.",
+    ],
+    [
+      Wrench,
+      "Manutenção",
+      "Acompanhe as intervenções e o histórico dos equipamentos.",
+    ],
+  ] as const;
   return (
-    <main className="min-h-screen overflow-hidden bg-[#080D14] text-white">
-
-      {/* ================================== */}
-      {/* CABEÇALHO */}
-      {/* ================================== */}
-
-      <header className="relative z-20 border-b border-white/10 bg-[#080D14]">
-        <div className="relative mx-auto flex h-[76px] max-w-[1250px] items-center justify-between px-5 md:px-8">
-
-          <a href="#" className="flex items-center gap-3">
-            <img src="/logo-nexo.png" alt="Nexo" className="h-10 w-10 object-contain" />
-
-            <div>
-              <p className="text-sm font-bold tracking-wide">
-                NEXO
-              </p>
-
-              <p className="text-[9px] tracking-[2px] text-slate-500">
-                GERENCIAMENTO DE REDE
-              </p>
-            </div>
+    <main className="nexo" id="inicio">
+      <header>
+        <div className="wrap bar">
+          <a className="brand" href="#inicio">
+            <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M1 33V3h8l18 19V3h8v30h-8L9 14v19Z"
+              />
+            </svg>
+            Nexo
           </a>
-
-          <nav className="hidden items-center gap-8 md:absolute md:left-1/2 md:flex md:-translate-x-1/2">
-            <a
-              href="#inicio"
-              className="text-sm text-slate-300 transition hover:text-white"
-            >
-              Início
-            </a>
-
-            <a
-              href="#recursos"
-              className="text-sm text-slate-300 transition hover:text-white"
-            >
-              Recursos
-            </a>
-
-            <a
-              href="#sobre"
-              className="text-sm text-slate-300 transition hover:text-white"
-            >
-              Sobre
-            </a>
+          <nav className={menu ? "open" : ""} onClick={() => setMenu(false)}>
+            <a href="#inicio">Início</a>
+            <a href="#recursos">Recursos</a>
+            <a href="#sobre">Sobre</a>
           </nav>
-
-          <button
-            type="button"
-            onClick={abrirLogin}
-            className="rounded-lg bg-lime-300 px-5 py-2.5 text-sm font-bold text-[#101810] transition hover:bg-lime-200"
-          >
-            Entrar
-          </button>
-
+          <div className="actions">
+            <button onClick={abrirLogin}>Entrar</button>
+            <button className="cta" onClick={cadastro}>
+              Criar conta
+            </button>
+            <button
+              className="menu"
+              aria-label="Menu"
+              aria-expanded={menu}
+              onClick={() => setMenu(!menu)}
+            >
+              {menu ? <X /> : <Menu />}
+            </button>
+          </div>
         </div>
       </header>
-
-      {/* ================================== */}
-      {/* APRESENTAÇÃO PRINCIPAL */}
-      {/* ================================== */}
-
-      <section
-        id="inicio"
-        className="relative overflow-hidden"
-      >
-        {/* Luzes decorativas */}
-        <div className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-blue-600/10 blur-[120px]" />
-
-        <div className="pointer-events-none absolute -right-40 bottom-0 h-96 w-96 rounded-full bg-lime-300/5 blur-[120px]" />
-
-        <div className="relative mx-auto grid max-w-[1250px] items-center gap-12 px-5 py-16 md:px-8 md:py-24 lg:grid-cols-[1fr_0.95fr] lg:gap-14">
-
-          {/* Texto principal */}
-          <div>
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-lime-300/20 bg-lime-300/5 px-4 py-2">
-              <span className="h-2 w-2 rounded-full bg-lime-300" />
-
-              <span className="text-[10px] font-bold tracking-[2px] text-lime-300">
-                GESTÃO INTELIGENTE DE REDES
-              </span>
-            </div>
-
-            <h1 className="max-w-2xl text-5xl font-extrabold leading-[1.08] tracking-tight md:text-6xl lg:text-[68px]">
-              Toda sua rede.
-              <br />
-
-              <span className="text-lime-300">
-                Em um só lugar.
-              </span>
-            </h1>
-
-            <p className="mt-7 max-w-xl text-base leading-8 text-slate-400 md:text-lg">
-              Uma plataforma desenvolvida para facilitar o gerenciamento
-              da infraestrutura de rede escolar. Organize salas,
-              equipamentos, cabeamentos e conexões com mais praticidade.
-            </p>
-
-            <div className="mt-9 flex flex-wrap gap-4">
-              <button
-                type="button"
-                onClick={abrirLogin}
-                className="rounded-lg bg-lime-300 px-7 py-4 text-sm font-bold text-[#101810] shadow-lg shadow-lime-300/10 transition hover:-translate-y-1 hover:bg-lime-200"
-              >
-                Entrar
-              </button>
-
-              <a
-                href="#recursos"
-                className="rounded-lg border border-white/15 px-7 py-4 text-sm font-semibold text-white transition hover:border-white/40 hover:bg-white/5"
-              >
-                Conhecer recursos
-              </a>
-            </div>
-
-            <div className="mt-12 flex flex-wrap gap-x-8 gap-y-4 border-t border-white/10 pt-7">
-              <div>
-                <p className="text-lg font-bold text-white">
-                  Organização
-                </p>
-                <p className="mt-1 text-xs text-slate-500">
-                  Controle dos ambientes
-                </p>
-              </div>
-
-              <div>
-                <p className="text-lg font-bold text-white">
-                  Inventário
-                </p>
-                <p className="mt-1 text-xs text-slate-500">
-                  Gestão de equipamentos
-                </p>
-              </div>
-
-              <div>
-                <p className="text-lg font-bold text-white">
-                  Certificação
-                </p>
-                <p className="mt-1 text-xs text-slate-500">
-                  Testes de conexão
-                </p>
-              </div>
-            </div>
+      <section className="wrap hero">
+        <div>
+          <h1>
+            Toda sua rede.
+            <br />
+            <span>Em um só lugar.</span>
+          </h1>
+          <p>
+            Organize salas, equipamentos e conexões da sua escola em um único
+            painel de gestão de rede.
+          </p>
+          <div className="actions">
+            <button className="cta" onClick={abrirLogin}>
+              Acessar sistema
+              <LogIn size={19} />
+            </button>
+            <button className="outlineBtn" onClick={() => setTour(true)}>
+              <CirclePlay size={20} />
+              Ver tour
+            </button>
           </div>
-
-          {/* Carrossel */}
-          <div className="w-full min-w-0">
-            <ApresentacaoCarousel />
-          </div>
-
         </div>
+        <div
+          className="device"
+          role="img"
+          aria-label="Três switches interligados na rede escolar"
+        />
       </section>
-
-      {/* ================================== */}
-      {/* RECURSOS */}
-      {/* ================================== */}
-
-      <section
-        id="recursos"
-        className="border-t border-white/10 bg-[#0C141F] py-20"
-      >
-        <div className="mx-auto max-w-[1250px] px-5 md:px-8">
-
-          <div className="mb-12 max-w-2xl">
-            <p className="mb-4 text-xs font-bold tracking-[3px] text-lime-300">
-              FUNCIONALIDADES
-            </p>
-
-            <h2 className="text-3xl font-extrabold tracking-tight text-white md:text-4xl">
-              Tudo o que você precisa para gerenciar sua rede.
-            </h2>
-
-            <p className="mt-4 leading-7 text-slate-400">
-              Ferramentas para auxiliar na organização e no acompanhamento
-              da infraestrutura tecnológica da escola.
-            </p>
-          </div>
-
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-
-            {/* Recurso 1 */}
-            <div className="rounded-2xl border border-white/10 bg-[#111D2A] p-7 transition hover:-translate-y-1 hover:border-blue-400/40">
-              <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-500/15 text-2xl text-blue-300">
-                ⌘
-              </div>
-
-              <h3 className="text-lg font-bold text-white">
-                Inventário de cabeamento
-              </h3>
-
-              <p className="mt-3 text-sm leading-7 text-slate-400">
-                Registre pontos de rede, patch panels, switches,
-                portas e cabeamento CAT 5e.
-              </p>
-            </div>
-
-            {/* Recurso 2 */}
-            <div className="rounded-2xl border border-white/10 bg-[#111D2A] p-7 transition hover:-translate-y-1 hover:border-blue-400/40">
-              <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-cyan-500/15 text-2xl text-cyan-300">
-                ▦
-              </div>
-
-              <h3 className="text-lg font-bold text-white">
-                Gerenciamento de salas
-              </h3>
-
-              <p className="mt-3 text-sm leading-7 text-slate-400">
-                Organize os ambientes da escola e acompanhe
-                os equipamentos cadastrados em cada sala.
-              </p>
-            </div>
-
-            {/* Recurso 3 */}
-            <div className="rounded-2xl border border-white/10 bg-[#111D2A] p-7 transition hover:-translate-y-1 hover:border-blue-400/40">
-              <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-lime-300/10 text-2xl text-lime-300">
-                ✓
-              </div>
-
-              <h3 className="text-lg font-bold text-white">
-                Testes de certificação
-              </h3>
-
-              <p className="mt-3 text-sm leading-7 text-slate-400">
-                Registre testes e confira os resultados de
-                certificação das conexões.
-              </p>
-            </div>
-
-            {/* Recurso 4 */}
-            <div className="rounded-2xl border border-white/10 bg-[#111D2A] p-7 transition hover:-translate-y-1 hover:border-blue-400/40">
-              <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-purple-500/15 text-2xl text-purple-300">
-                ▤
-              </div>
-
-              <h3 className="text-lg font-bold text-white">
-                Gerador de etiquetas
-              </h3>
-
-              <p className="mt-3 text-sm leading-7 text-slate-400">
-                Gere identificações para facilitar a localização
-                e a organização dos pontos de rede.
-              </p>
-            </div>
-
-            {/* Recurso 5 */}
-            <div className="rounded-2xl border border-white/10 bg-[#111D2A] p-7 transition hover:-translate-y-1 hover:border-blue-400/40">
-              <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-orange-500/15 text-2xl text-orange-300">
-                ♙
-              </div>
-
-              <h3 className="text-lg font-bold text-white">
-                Gerenciamento de usuários
-              </h3>
-
-              <p className="mt-3 text-sm leading-7 text-slate-400">
-                Controle as contas de acesso e as permissões
-                de utilização do sistema.
-              </p>
-            </div>
-
-            {/* Recurso 6 */}
-            <div className="rounded-2xl border border-white/10 bg-[#111D2A] p-7 transition hover:-translate-y-1 hover:border-blue-400/40">
-              <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-green-500/15 text-2xl text-green-300">
-                ⚙
-              </div>
-
-              <h3 className="text-lg font-bold text-white">
-                Controle da infraestrutura
-              </h3>
-
-              <p className="mt-3 text-sm leading-7 text-slate-400">
-                Centralize informações importantes para facilitar
-                o acompanhamento e a manutenção da rede.
-              </p>
-            </div>
-
+      <section id="recursos">
+        <div className="wrap">
+          <h2>Recursos do Nexo</h2>
+          <div className="features">
+            {recursos.map(([Icon, title, desc]) => (
+              <article key={title}>
+                <Icon size={30} strokeWidth={1.6} />
+                <h3>{title}</h3>
+                <p>{desc}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
-
-      {/* ================================== */}
-      {/* SOBRE */}
-      {/* ================================== */}
-
-      <section
-        id="sobre"
-        className="border-t border-white/10 py-20"
-      >
-        <div className="mx-auto max-w-[1000px] px-5 text-center md:px-8">
-
-          <p className="mb-4 text-xs font-bold tracking-[3px] text-lime-300">
-            SOBRE A PLATAFORMA
-          </p>
-
-          <h2 className="text-3xl font-extrabold text-white md:text-4xl">
-            Tecnologia a serviço da organização escolar.
-          </h2>
-
-          <p className="mx-auto mt-6 max-w-2xl text-sm leading-8 text-slate-400 md:text-base">
-            O Nexo, sistema de gerenciamento de rede, foi desenvolvido
-            para auxiliar na organização da infraestrutura de redes,
-            oferecendo recursos para cadastrar ambientes, controlar
-            cabeamentos, identificar conexões e acompanhar os equipamentos.
-          </p>
-
-          <button
-            type="button"
-            onClick={abrirLogin}
-            className="mt-8 rounded-lg bg-lime-300 px-7 py-4 text-sm font-bold text-[#101810] transition hover:bg-lime-200"
-          >
-            Começar a utilizar →
-          </button>
-
-        </div>
+      <section id="sobre" className="wrap">
+        <h2>Sobre o Nexo</h2>
+        <p>
+          O Nexo reúne o inventário e a documentação da rede escolar para que a
+          equipe técnica possa rastrear uma conexão da sala até o rack.
+        </p>
+        <button className="cta" onClick={cadastro}>
+          Criar conta
+        </button>
       </section>
-
-      {/* ================================== */}
-      {/* RODAPÉ */}
-      {/* ================================== */}
-
-      <footer className="border-t border-white/10 bg-[#060B12] py-8">
-        <div className="mx-auto flex max-w-[1250px] flex-col items-center justify-between gap-4 px-5 text-center md:flex-row md:px-8 md:text-left">
-
-          <div>
-            <p className="text-sm font-bold text-white">
-              NEXO
-            </p>
-
-            <p className="mt-1 text-xs text-slate-500">
-              Sistema de Gerenciamento de Rede
-            </p>
-          </div>
-
-          <p className="text-xs text-slate-500">
-            © {new Date().getFullYear()} · Todos os direitos reservados.
-          </p>
-
-        </div>
+      <footer className="wrap">
+        © {new Date().getFullYear()} Nexo — Sistema de gerenciamento de rede
       </footer>
-
-      {/* ================================== */}
-      {/* MODAL DE LOGIN E CADASTRO (animado) */}
-      {/* ================================== */}
-
+      {tour && (
+        <dialog
+          aria-label="Tour do Nexo"
+          ref={(el) => {
+            if (el && !el.open) el.showModal();
+          }}
+          onClose={() => setTour(false)}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setTour(false);
+          }}
+        >
+          <div className="relative">
+            <ApresentacaoCarousel />
+            <button
+              className="closeTour"
+              aria-label="Fechar tour"
+              onClick={() => setTour(false)}
+            >
+              <X />
+            </button>
+          </div>
+        </dialog>
+      )}
       {modalAberto && (
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/80 px-4 py-8 "
@@ -501,21 +311,29 @@ export default function Home() {
                   : "z-[1] opacity-0 pointer-events-none invisible"
               }`}
             >
-              <div className="flex h-full items-center justify-center overflow-y-auto bg-white px-6 py-10"><CadastroVerificado voltar={()=>trocar(false)} /></div>
+              <div className="flex h-full items-center justify-center overflow-y-auto bg-white px-6 py-10">
+                <CadastroVerificado voltar={() => trocar(false)} />
+              </div>
             </div>
 
             {/* ---------- Entrar ---------- */}
             <div
               className={`absolute left-0 top-0 z-[2] h-full w-full transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none md:w-1/2 ${
-                ativo ? "md:translate-x-full opacity-0 pointer-events-none invisible" : ""
+                ativo
+                  ? "md:translate-x-full opacity-0 pointer-events-none invisible"
+                  : ""
               }`}
             >
               <form
                 onSubmit={handleLogin}
                 className="flex h-full flex-col items-center justify-center bg-white px-10"
               >
-                <h1 className="mb-4 text-3xl font-bold text-gray-900">Entrar</h1>
-                <span className="mb-2 text-xs text-gray-500">use seu usuário e senha</span>
+                <h1 className="mb-4 text-3xl font-bold text-gray-900">
+                  Entrar
+                </h1>
+                <span className="mb-2 text-xs text-gray-500">
+                  use seu usuário e senha
+                </span>
 
                 <input
                   type="text"
@@ -542,7 +360,11 @@ export default function Home() {
                   Esqueceu a senha?
                 </Link>
 
-                {erroLogin && <p className="mt-1 text-center text-sm text-red-500">{erroLogin}</p>}
+                {erroLogin && (
+                  <p className="mt-1 text-center text-sm text-red-500">
+                    {erroLogin}
+                  </p>
+                )}
 
                 <button type="submit" className={botaoClasse}>
                   Entrar
@@ -563,7 +385,9 @@ export default function Home() {
             {/* ---------- Painel que desliza (só no computador/tablet) ---------- */}
             <div
               className={`absolute left-1/2 top-0 z-[1000] hidden h-full w-1/2 overflow-hidden transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none md:block ${
-                ativo ? "-translate-x-full rounded-[0_150px_100px_0]" : "rounded-[150px_0_0_100px]"
+                ativo
+                  ? "-translate-x-full rounded-[0_150px_100px_0]"
+                  : "rounded-[150px_0_0_100px]"
               }`}
             >
               <div
@@ -579,9 +403,14 @@ export default function Home() {
                 >
                   <h1 className="text-3xl font-bold">Bem-vindo de volta!</h1>
                   <p className="my-5 text-sm leading-5 tracking-wide">
-                    Já tem uma conta? Entre com seus dados para acessar o sistema.
+                    Já tem uma conta? Entre com seus dados para acessar o
+                    sistema.
                   </p>
-                  <button type="button" onClick={() => trocar(false)} className={botaoPainelClasse}>
+                  <button
+                    type="button"
+                    onClick={() => trocar(false)}
+                    className={botaoPainelClasse}
+                  >
                     Entrar
                   </button>
                 </div>
@@ -602,7 +431,11 @@ export default function Home() {
                           ? "Cadastre um novo usuário para usar o sistema."
                           : "Crie a conta do administrador para começar a usar o sistema."}
                       </p>
-                      <button type="button" onClick={() => trocar(true)} className={botaoPainelClasse}>
+                      <button
+                        type="button"
+                        onClick={() => trocar(true)}
+                        className={botaoPainelClasse}
+                      >
                         Criar conta
                       </button>
                     </>
@@ -620,7 +453,6 @@ export default function Home() {
           </div>
         </div>
       )}
-
     </main>
   );
 }

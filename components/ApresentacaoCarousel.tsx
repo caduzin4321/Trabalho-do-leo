@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const slides = [
   {
@@ -56,14 +56,6 @@ export default function ApresentacaoCarousel() {
   function anterior() {
     setAtual((valor) => (valor - 1 + slides.length) % slides.length);
   }
-
-  useEffect(() => {
-    const intervalo = window.setInterval(() => {
-      setAtual((valor) => (valor + 1) % slides.length);
-    }, 6000);
-
-    return () => window.clearInterval(intervalo);
-  }, []);
 
   return (
     <section
